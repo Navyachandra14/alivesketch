@@ -102,11 +102,22 @@
 
       <div class="steps-row" id="photoStepsRow"></div>
 
+      <details class="guide-drawer" open>
+        <summary>How to draw this photo (easy step-by-step teacher guide)</summary>
+        <div id="photoCoach" class="guide-content"></div>
+      </details>
+
       <div class="photo-footer">
-        <label class="detail-control">
-          <span>Detail</span>
-          <input type="range" class="scrub" id="photoDetail" min="1" max="100" value="55" aria-label="Sketch detail level" />
-        </label>
+        <div class="photo-controls">
+          <label class="detail-control">
+            <span>Detail</span>
+            <input type="range" class="scrub" id="photoDetail" min="1" max="100" value="55" aria-label="Sketch detail level" />
+          </label>
+          <label class="grid-check" title="Show a 3×3 grid to copy proportions easily onto paper">
+            <input type="checkbox" id="photoGridToggle" />
+            <span>3×3 grid</span>
+          </label>
+        </div>
         <div class="panel-actions">
           <button type="button" class="btn" id="dlSheetBtn">Download 4-step sheet</button>
           <button type="button" class="btn primary" id="dlSketchBtn">Download sketch</button>
@@ -176,6 +187,7 @@
   <script src="data_trees.js"></script>
   <script src="data_houses.js"></script>
   <script src="data_living.js"></script>
+  <script src="teacher_guides.js"></script>
   <script src="photo_sketch.js"></script>
   <script src="app.js"></script>
 </body>

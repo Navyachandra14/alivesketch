@@ -299,6 +299,7 @@
         state.height = h;
         state.fileName = baseName;
         state.baseGray = autoContrast(gray);
+        state.coachNotes = analyzePhotoCoach(state.baseGray, w, h);
         state.hasImage = true;
         buildStages();
       } finally {
@@ -312,11 +313,84 @@
     img.src = objUrl;
   }
 
+  function analyzePhotoCoach(gray, w, h) {
+    // 1. Paper orientation cue
+    const ratio = w / h;
+    const orientation = ratio > 1.15
+      ? "Turn your paper SIDEWAYS (landscape)."
+      : ratio < 0.87
+      ? "Hold your paper UPRIGHT (portrait)."
+      : "A square space in the middle works best.";
+
+    // 2. Simple light direction (compare left vs right vs top average brightness)
+    let leftSum = 0, leftN = 0, rightSum = 0, rightN = 0, topSum = 0, topN = 0, botSum = 0, botN = 0, allSum = 0;
+    const halfX = Math.floor(w / 2);
+    const halfY = Math.floor(h / 2);
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        const v = gray[row + x];
+        allSum += v;
+        if (x < halfX) { leftSum += v; leftN++; } else { rightSum += v; rightN++; }
+        if (y < halfY) { topSum += v; topN++; } else { botSum += v; botN++; }
+      }
+    }
+    const lAvg = leftSum / Math.max(1, leftN);
+    const rAvg = rightSum / Math.max(1, rightN);
+    const tAvg = topSum / Math.max(1, topN);
+    const bAvg = botSum / Math.max(1, botN);
+    const avg = allSum / Math.max(1, w * h);
+
+    let light = "Light is fairly EVEN — focus on soft outlines and shade only under overlapping parts.";
+    if (lAvg - rAvg > 14) light = "Brighter on the LEFT — leave left edges airy and light, and shade softly on the RIGHT side!";
+    else if (rAvg - lAvg > 14) light = "Brighter on the RIGHT — keep right edges light, and tuck gentle shadows on the LEFT side!";
+    else if (tAvg - bAvg > 18) light = "Light shines from ABOVE (like the sun or ceiling!) — keep top edges bright and shade underneath!";
+
+    // 3. Value mood cue
+    const mood = avg > 175
+      ? "Bright, airy photo — press very softly and leave lots of clean white paper untouched."
+      : avg < 105
+      ? "Moody, darker photo — build rich diagonal shading slowly in layers (don't press super hard all at once!)."
+      : "Balanced light & dark — aim for 3 tones: bright white paper, soft gray shading, and bold 4B outlines.";
+
+    return { orientation, light, mood };
+  }
+
+  function drawRuleGrid(ctx, x, y, w, h) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(31, 35, 40, 0.24)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    for (let i = 1; i <= 2; i++) {
+      const gx = x + (w * i) / 3;
+      const gy = y + (h * i) / 3;
+      ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   const STEP_META = [
-    { label: "Soft 2H guide", tip: "Lightly sketch only the biggest outer shapes and proportions." },
-    { label: "Main lines (HB)", tip: "Connect the major outlines and edges with calm medium strokes." },
-    { label: "Crisp details (4B)", tip: "Darken the main features and expressive contour lines." },
-    { label: "Shade & tone", tip: "Build gentle diagonal hatching in shadows to bring depth alive." }
+    {
+      label: "Soft 2H guide",
+      pressure: "Feather-light (2H)",
+      tip: "Hold your pencil far back like a wand! Draw big simple shapes (circles, boxes, triangles) just to find WHERE things sit. If a line feels wrong, don't erase yet — just draw a better light line next to it!"
+    },
+    {
+      label: "Main lines (HB)",
+      pressure: "Normal pressure (HB)",
+      tip: "Now connect your big shapes like a map! Check sizes using your finger or pencil ('Is this part wider or taller?'). Smooth out curves and keep the parts you like."
+    },
+    {
+      label: "Crisp details (4B)",
+      pressure: "Confident & dark (4B)",
+      tip: "Slowly trace ONLY the final lines you love! Press firmer on shady bottom edges and lighter on sunny top edges — that tiny trick makes flat doodles pop into 3D!"
+    },
+    {
+      label: "Shade & tone",
+      pressure: "Side of pencil",
+      tip: "Tilt your pencil flat sideways and rub softly like petting a cat! Shade ONLY the darker patches you see in Step 4 using one calm diagonal direction. Leave bright white paper glowing!"
+    }
   ];
 
   function renderPhotoPanel() {
@@ -328,6 +402,28 @@
     el.dropzone.style.display = "none";
     el.resultCard.style.display = "block";
     el.photoTitle.textContent = state.fileName.replace(/-/g, " ");
+
+    // Build tailored teacher coach summary banner
+    if (el.photoCoach && state.coachNotes) {
+      el.photoCoach.innerHTML = `
+        <div class="guide-banner">
+          <strong>Teacher's tip for this photo:</strong>
+          ${state.coachNotes.orientation} ${state.coachNotes.light} ${state.coachNotes.mood}
+        </div>
+        <ol class="guide-steps-list">
+          ${STEP_META.map((st, idx) => `
+            <li>
+              <span class="guide-num">${idx + 1}</span>
+              <span class="guide-body">
+                <strong>${st.label}</strong>
+                <span class="pressure-tag">${st.pressure}</span>
+                <span class="guide-desc">${st.tip}</span>
+              </span>
+            </li>
+          `).join("")}
+        </ol>
+      `;
+    }
 
     el.stepsRow.innerHTML = "";
     state.stages.forEach((stageCanvas, idx) => {
@@ -341,7 +437,9 @@
       const display = document.createElement("canvas");
       display.width = stageCanvas.width;
       display.height = stageCanvas.height;
-      display.getContext("2d").drawImage(stageCanvas, 0, 0);
+      const dctx = display.getContext("2d");
+      dctx.drawImage(stageCanvas, 0, 0);
+      if (state.showGrid) drawRuleGrid(dctx, 0, 0, display.width, display.height);
       frame.appendChild(display);
 
       const cap = document.createElement("div");
@@ -355,16 +453,34 @@
     });
   }
 
-  // ── Download 4-step landscape sheet PNG ──
+  // ── Download 4-step landscape sheet PNG with ELI5 teacher steps ──
+  function wrapText(ctx, text, x, y, maxW, lineH) {
+    const words = text.split(" ");
+    let line = "";
+    let cy = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words[i] + " ";
+      if (ctx.measureText(test).width > maxW && i > 0) {
+        ctx.fillText(line.trim(), x, cy);
+        line = words[i] + " ";
+        cy += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line.trim()) ctx.fillText(line.trim(), x, cy);
+    return cy + lineH;
+  }
+
   function downloadSheet() {
     if (!state.hasImage || state.stages.length !== 4) return;
     const sw = state.width;
     const sh = state.height;
     const pad = 28;
     const gap = 18;
-    const headerH = 64;
-    const labelH = 34;
-    const footerH = 38;
+    const headerH = 68;
+    const labelH = 112;
+    const footerH = 44;
     const thumbW = 420;
     const thumbH = Math.round((sh / sw) * thumbW);
 
@@ -382,15 +498,15 @@
     // Header text
     ctx.fillStyle = "#1f2328";
     ctx.font = "600 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-    ctx.fillText(`AliveSketch · ${state.fileName.replace(/-/g, " ")}`, pad, 40);
+    ctx.fillText(`AliveSketch · ${state.fileName.replace(/-/g, " ")}`, pad, 42);
 
     ctx.fillStyle = "#59636e";
     ctx.font = "500 14px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "right";
-    ctx.fillText("4-step pencil guide · no color", W - pad, 39);
+    ctx.fillText("4-step pencil teacher guide · no color", W - pad, 41);
     ctx.textAlign = "left";
 
-    // Draw each of the 4 steps cleanly framed on warm paper
+    // Draw each of the 4 steps cleanly framed on warm paper + ELI5 instructions
     state.stages.forEach((cv, i) => {
       const x = pad + i * (thumbW + gap);
       const y = headerH;
@@ -400,17 +516,26 @@
       ctx.lineWidth = 2;
       ctx.fillRect(x, y, thumbW, thumbH);
       ctx.drawImage(cv, x, y, thumbW, thumbH);
+      if (state.showGrid) drawRuleGrid(ctx, x, y, thumbW, thumbH);
       ctx.strokeRect(x, y, thumbW, thumbH);
 
       ctx.fillStyle = "#1f2328";
-      ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-      ctx.fillText(`${i + 1}. ${STEP_META[i].label}`, x + 2, y + thumbH + 24);
+      ctx.font = "600 14.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+      const cleanPressure = STEP_META[i].pressure.replace(/\s*\([^)]*\)/g, "");
+      ctx.fillText(`${i + 1}. ${STEP_META[i].label} — ${cleanPressure}`, x + 2, y + thumbH + 24);
+
+      ctx.fillStyle = "#59636e";
+      ctx.font = "400 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+      wrapText(ctx, STEP_META[i].tip, x + 2, y + thumbH + 44, thumbW - 4, 17);
     });
 
-    // Subtle footer
-    ctx.fillStyle = "#59636e";
-    ctx.font = "400 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-    ctx.fillText("Draw lightly first (2H), then outline (HB/4B), and finish with gentle diagonal shading.", pad, H - 16);
+    // Subtle footer with tailored photo coach note
+    ctx.fillStyle = "#1f2328";
+    ctx.font = "500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+    const coachSummary = state.coachNotes
+      ? `Coach tip: ${state.coachNotes.orientation} ${state.coachNotes.light}`
+      : "Draw lightly first (2H), then outline (HB/4B), and finish with gentle diagonal shading.";
+    ctx.fillText(coachSummary, pad, H - 18);
 
     triggerDownload(out, `alivesketch-${state.fileName}-4step-guide.png`);
   }
@@ -511,6 +636,7 @@
     ctx.restore();
 
     // Animated pencil tip oscillating smoothly down & up along the active drawing edge
+    if (state.showGrid) drawRuleGrid(ctx, 0, 0, w, h);
     if (state.anim.playing && p < 0.995) {
       const osc = (Math.sin(localP * Math.PI * 10) * 0.5 + 0.5);
       const py = 24 + osc * (h - 48);
@@ -519,7 +645,7 @@
     }
 
     el.watchScrub.value = String(Math.round(p * 1000));
-    el.watchSub.textContent = `Step ${stepIdx + 1} of 4 · ${STEP_META[stepIdx].label}`;
+    el.watchSub.textContent = `Step ${stepIdx + 1} of 4 · ${STEP_META[stepIdx].label} · ${STEP_META[stepIdx].pressure}`;
     el.watchTip.textContent = STEP_META[stepIdx].tip;
   }
 
@@ -593,6 +719,8 @@
       watchBtn: document.getElementById("photoWatchBtn"),
       resetBtn: document.getElementById("photoResetBtn"),
       detailSlider: document.getElementById("photoDetail"),
+      gridToggle: document.getElementById("photoGridToggle"),
+      photoCoach: document.getElementById("photoCoach"),
       dlSheetBtn: document.getElementById("dlSheetBtn"),
       dlSketchBtn: document.getElementById("dlSketchBtn"),
       watchModal: document.getElementById("photoWatchModal"),
@@ -637,6 +765,13 @@
       clearTimeout(rebuildTimer);
       rebuildTimer = setTimeout(buildStages, 70);
     });
+
+    if (el.gridToggle) {
+      el.gridToggle.onchange = (e) => {
+        state.showGrid = !!e.target.checked;
+        renderPhotoPanel();
+      };
+    }
 
     // Modal controls
     el.closeWatch.onclick = closePhotoWatch;

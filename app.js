@@ -15,6 +15,7 @@
   const houses = window.ALIVE_HOUSES || [];
   const living = window.ALIVE_LIVING || [];
   if (!trees.length || !houses.length || !living.length) return;
+  if (typeof window.applyTeacherGuides === "function") window.applyTeacherGuides();
 
   function loadJson(key, fallback) {
     try {
@@ -192,6 +193,29 @@
 
       card.appendChild(head);
       card.appendChild(row);
+
+      const drawer = document.createElement("details");
+      drawer.className = "guide-drawer";
+      drawer.open = true;
+      drawer.innerHTML = `
+        <summary>How to draw this (step-by-step teacher guide)</summary>
+        <div class="guide-content">
+          <ol class="guide-steps-list">
+            ${item.steps.map((st, idx) => `
+              <li>
+                <span class="guide-num">${idx + 1}</span>
+                <span class="guide-body">
+                  <strong>${st.label}</strong>
+                  <span class="pressure-tag">${st.pressure || st.weight}</span>
+                  <span class="guide-desc">${st.text}</span>
+                </span>
+              </li>
+            `).join("")}
+          </ol>
+          ${item.proSecret ? `<div class="pro-secret"><strong>Level-up tip:</strong> ${item.proSecret}</div>` : ""}
+        </div>
+      `;
+      card.appendChild(drawer);
       el.board.appendChild(card);
     });
   }
@@ -339,7 +363,7 @@
 
     el.watchScrub.value = String(Math.round((watch.t / watch.totalDur) * 1000));
     const st = watch.item.steps[curStep];
-    el.watchSub.textContent = `Step ${curStep + 1} of 4 · ${st.label}`;
+    el.watchSub.textContent = `Step ${curStep + 1} of 4 · ${st.label} · ${st.pressure || st.weight}`;
     el.watchTip.textContent = st.text;
   }
 
