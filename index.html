@@ -3,206 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AliveSketch — 30-Day Pencil Drawing Video Guide</title>
-  <meta name="description" content="Pure monochrome pencil step-by-step video reference for drawing on paper—30 unique daily lessons built from simple shapes and numbers covering trees, houses, people, and animals." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1b'/%3E%3Cpath d='M9 23l11-11 3 3-11 11H9v-3z' fill='none' stroke='%23fffefa' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>AliveSketch — 90-Day Pencil Drawing Log</title>
+  <meta name="description" content="90 days of unique step-by-step monochrome pencil drawings—every single day features 1 tree, 1 house, and 1 animal or person built from simple shapes and numbers." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2328'/%3E%3Cpath d='M9 23l11-11 3 3-11 11H9v-3z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Hidden shared SVG filter giving every line subtle real graphite paper tooth -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <filter id="pencilTooth" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" result="noise" />
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.85" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>
-  </svg>
-
-  <div class="app-shell" id="appShell">
-    <header class="topbar">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-          </svg>
-        </div>
-        <div>
-          <h1>AliveSketch</h1>
-          <p class="brand-sub">30-Day Pencil Drawing Video Guide · Paper &amp; Graphite</p>
-        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        <span>AliveSketch</span>
+        <span class="brand-meta">/ 90-day-pencil-log</span>
       </div>
 
-      <div class="topbar-actions">
-        <div class="progress-pill" title="Daily practice progress">
-          <div class="ring-wrap">
-            <svg viewBox="0 0 28 28">
-              <circle class="ring-track" cx="14" cy="14" r="11"></circle>
-              <circle class="ring-fill" id="progressRing" cx="14" cy="14" r="11" stroke-dasharray="69.115" stroke-dashoffset="69.115"></circle>
-            </svg>
-          </div>
-          <span id="progressText">0 / 30 Days</span>
-          <span class="streak-chip" id="streakText">0 day streak</span>
-        </div>
-
-        <button class="chip-btn" id="zenToggle" type="button" title="Expand stage for desk viewing (F)">Desk View</button>
-        <button class="chip-btn" id="printSheet" type="button" title="Print today's 4-step sheet">Print Sheet</button>
-        <button class="chip-btn" id="themeToggle" type="button" title="Toggle dark desk lamp mode">
-          <span id="themeIcon" aria-hidden="true">☾</span>
-          <span id="themeLabel">Night Desk</span>
-        </button>
+      <div class="day-nav" aria-label="Navigate days">
+        <button type="button" class="btn" id="prevDay" aria-label="Previous day">←</button>
+        <select class="day-select" id="daySelect" aria-label="Jump to day"></select>
+        <button type="button" class="btn" id="nextDay" aria-label="Next day">→</button>
       </div>
-    </header>
 
-    <div class="mobile-switch" role="tablist" aria-label="View mode">
-      <button type="button" id="tabGuide" class="active" role="tab" aria-selected="true">Video Guide</button>
-      <button type="button" id="tabDays" role="tab" aria-selected="false">30 Days</button>
+      <div class="topbar-right">
+        <span class="stat-text" id="statText">0/90 days</span>
+        <button type="button" class="btn" id="printBtn" title="Print today's 3-panel sheet">Print</button>
+        <button type="button" class="btn" id="themeBtn" aria-label="Toggle dark mode">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="day-summary">
+      <h1 id="dayTitle">Day 1</h1>
+      <p id="dayProgressText">0 of 3 drawn today · Pure pencil, simple shapes &amp; numbers</p>
     </div>
 
-    <div class="workspace" id="workspace" data-view="guide">
-      <aside class="panel sidebar" aria-label="30-day pencil curriculum">
-        <div class="search-box">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input id="lessonSearch" type="search" placeholder="Search tree, cat, 2, 8, Y…" autocomplete="off" />
+    <section class="board" id="board" aria-label="Daily 3-panel drawing board"></section>
+
+    <section class="grid-card" aria-label="90-day progress map">
+      <div class="grid-head">
+        <h2>90-day drawing log</h2>
+        <div class="legend" aria-hidden="true">
+          <span>0</span>
+          <span class="legend-sq" style="background:var(--subtle)"></span>
+          <span class="legend-sq" style="background:var(--done-1)"></span>
+          <span class="legend-sq" style="background:var(--done-2)"></span>
+          <span class="legend-sq" style="background:var(--done-3)"></span>
+          <span>3/3</span>
         </div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </section>
+  </main>
 
-        <div class="cat-tabs" role="tablist" aria-label="Filter by subject">
-          <button type="button" class="cat-tab active" data-cat="all">All</button>
-          <button type="button" class="cat-tab" data-cat="Tree">Tree</button>
-          <button type="button" class="cat-tab" data-cat="House">House</button>
-          <button type="button" class="cat-tab" data-cat="Person">Person</button>
-          <button type="button" class="cat-tab" data-cat="Animal">Animal</button>
+  <!-- Minimal Animated Pencil Player Modal -->
+  <div class="modal-backdrop" id="watchModal" role="dialog" aria-modal="true" aria-labelledby="watchTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="watchTitle">Drawing</div>
+          <div class="modal-sub" id="watchSub">Step 1 of 4</div>
         </div>
-
-        <div class="day-list" id="dayList"></div>
-      </aside>
-
-      <main class="panel studio">
-        <div class="lesson-header">
-          <div>
-            <div class="lesson-eyebrow">
-              <span class="eyebrow-tag" id="dayLabel">Day 1 of 30</span>
-              <span class="cat-badge" id="lessonCat">Animal</span>
-              <span class="eyebrow-tag" id="lessonSymbolLabel">Base: 2</span>
-            </div>
-            <h2 id="lessonTitle">Graceful Swan from Number 2</h2>
-            <p class="lesson-goal" id="lessonGoal"></p>
-          </div>
-          <button type="button" class="btn secondary" id="toggleDone">Mark Day Practiced</button>
-        </div>
-
-        <div class="recipe-bar" id="recipeBar"></div>
-
-        <!-- Video-like pencil reference stage (click to Play / Pause) -->
-        <div class="paper-frame" id="paperFrame" title="Click to Play / Pause">
-          <div class="paper-grid" id="paperGrid" aria-hidden="true"></div>
-          <svg class="paper-svg" id="stageSvg" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" aria-label="Step-by-step animated pencil demonstration">
-            <g id="artLayer" class="pencil-art" filter="url(#pencilTooth)"></g>
-            <!-- Animated sharpened graphite pencil follower -->
-            <g id="pencilCursor" style="display:none" pointer-events="none">
-              <!-- Ground shadow dot beneath nib -->
-              <ellipse cx="0.5" cy="1.2" rx="3.2" ry="1.4" fill="rgba(29,29,27,0.16)" />
+        <button type="button" class="btn" id="closeWatch" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="watch-stage" id="watchStage" title="Click to play or pause">
+          <svg id="watchSvg" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet">
+            <g id="watchArt" class="pencil-art"></g>
+            <g id="watchPencil" style="display:none" pointer-events="none">
+              <ellipse cx="0.5" cy="1.2" rx="3.2" ry="1.4" fill="rgba(31,35,40,0.16)" />
               <g transform="rotate(-38)">
-                <!-- Sharpened wood cone -->
                 <polygon points="0,0 7,-3.6 7,3.6" fill="#e6d6bc" stroke="#2c2a26" stroke-width="0.7" stroke-linejoin="round" />
-                <!-- Graphite tip -->
                 <polygon points="0,0 2.6,-1.3 2.6,1.3" fill="#181816" />
-                <!-- Hexagonal matte graphite pencil body -->
                 <rect x="7" y="-3.6" width="26" height="7.2" fill="#52524d" stroke="#1e1e1c" stroke-width="0.7" />
-                <line x1="7" y1="-1.2" x2="33" y2="-1.2" stroke="#767670" stroke-width="0.9" />
-                <line x1="7" y1="1.3" x2="33" y2="1.3" stroke="#353531" stroke-width="0.9" />
-                <!-- Ferrule & eraser -->
                 <rect x="33" y="-3.6" width="4" height="7.2" fill="#b8b6af" stroke="#2c2a26" stroke-width="0.65" />
                 <rect x="37" y="-3.2" width="4.5" height="6.4" rx="1.2" fill="#d8d4ca" stroke="#2c2a26" stroke-width="0.65" />
               </g>
             </g>
           </svg>
-
-          <div class="stage-hud">
-            <span class="hud-pill" id="hudStep">Step 1 / 4 · 2H Light</span>
-            <span class="hud-pill light" id="hudTime">00:00 / 00:12</span>
-          </div>
-          <div class="hud-pause-hint" id="pauseHint">Paused so you can draw — press Space or Next Step →</div>
         </div>
-
-        <!-- Scrubbable video timeline -->
-        <div class="timeline-wrap">
-          <div class="timeline-track" id="timelineTrack" role="slider" aria-label="Lesson video timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-            <div class="timeline-rail" id="timelineRail">
-              <div class="timeline-fill" id="timelineFill"></div>
-              <div class="timeline-thumb" id="timelineThumb"></div>
-            </div>
-          </div>
+        <div class="watch-bar">
+          <button type="button" class="btn primary" id="watchPlayBtn">❚❚ Pause</button>
+          <input type="range" class="scrub" id="watchScrub" min="0" max="1000" value="0" aria-label="Animation progress" />
         </div>
-
-        <!-- Video playback & reference toggles -->
-        <div class="controls-bar">
-          <div class="btn-row">
-            <button type="button" class="btn" id="playPauseBtn">▶ Watch Step</button>
-            <button type="button" class="btn secondary" id="prevStepBtn">← Prev</button>
-            <button type="button" class="btn secondary" id="nextStepBtn">Next Step →</button>
-            <button type="button" class="btn secondary" id="replayBtn" title="Replay current step (R)">↻ Replay</button>
-            <select id="speedSelect" class="speed-select" aria-label="Playback speed" title="Drawing speed">
-              <option value="0.5">0.5× Slow</option>
-              <option value="0.75">0.75×</option>
-              <option value="1" selected>1×</option>
-              <option value="1.5">1.5×</option>
-              <option value="2">2×</option>
-            </select>
-          </div>
-
-          <div class="btn-row">
-            <button type="button" class="chip-btn active" id="modePauseBtn" title="Automatically pause after each step so you can draw on paper">Pause / Step</button>
-            <button type="button" class="chip-btn" id="loopStepBtn" title="Loop current step continuously while you practice">Loop</button>
-            <button type="button" class="chip-btn active" id="guideToggleBtn" title="Show/hide light 2H shape & number guides (G)">2H Guide</button>
-            <button type="button" class="chip-btn" id="gridToggleBtn" title="Show proportion grid on paper">Grid</button>
-            <button type="button" class="chip-btn" id="flipToggleBtn" title="Flip drawing horizontally">Mirror</button>
-          </div>
-        </div>
-
-        <div class="coaching-grid">
-          <div class="note-box">
-            <h3>
-              <span id="stepHeading">Step 1 · Write a soft 2</span>
-              <span class="weight-badge" id="weightBadge">2H Light</span>
-            </h3>
-            <p id="stepText"></p>
-          </div>
-          <div class="note-box">
-            <h3>Pencil Coach Tip</h3>
-            <p id="lessonTip"></p>
-          </div>
-        </div>
-
-        <!-- Static side-by-side step sheet for glancing while drawing on paper + printing -->
-        <section class="strip-section" aria-label="All steps visual reference">
-          <div class="strip-header">
-            <h3>All Steps at a Glance (Click any frame to jump)</h3>
-            <button type="button" class="chip-btn" id="prevDayBtn" title="Previous day">← Prev Day</button>
-            <button type="button" class="chip-btn" id="nextDayBtn" title="Next day">Next Day →</button>
-          </div>
-          <div class="steps-strip" id="stepsStrip"></div>
-        </section>
-
-        <div class="shortcut-strip" aria-label="Keyboard shortcuts">
-          <span><kbd>Space</kbd> Play / Pause</span>
-          <span><kbd>←</kbd> <kbd>→</kbd> Step</span>
-          <span><kbd>R</kbd> Replay step</span>
-          <span><kbd>G</kbd> Toggle 2H guide</span>
-          <span><kbd>F</kbd> Desk View</span>
-          <span><kbd>D</kbd> Mark practiced</span>
-        </div>
-      </main>
+        <p class="watch-tip" id="watchTip"></p>
+      </div>
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="lessons.js"></script>
+  <script src="data_trees.js"></script>
+  <script src="data_houses.js"></script>
+  <script src="data_living.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
