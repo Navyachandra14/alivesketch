@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AliveSketch — Original Preview</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #1f2421;
+      --muted: #5c6460;
+      --accent: #d95d39;
+      --accent-soft: #fae6e0;
+      --border: #e2ddd3;
+      --done: #2e7d5b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding: 24px; line-height: 1.5; }
+    .container { max-width: 960px; margin: 0 auto; display: grid; gap: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 1.6rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+    .progress-pill { background: var(--card); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; }
+    .layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+    @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .day-list { max-height: 520px; overflow-y: auto; display: grid; gap: 8px; padding-right: 4px; }
+    .day-btn {
+      width: 100%; text-align: left; background: transparent; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      color: var(--ink); transition: 0.15s;
+    }
+    .day-btn:hover { border-color: var(--accent); }
+    .day-btn.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+    .day-btn .tag { font-size: 0.75rem; color: var(--muted); }
+    .day-btn.completed .tag { color: var(--done); font-weight: 700; }
+    .stage {
+      background: #fffdf9; border: 1px dashed #c8c0b4; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; height: 300px; margin: 14px 0; position: relative;
+    }
+    svg { width: 100%; height: 100%; max-width: 420px; }
+    .step-badge {
+      position: absolute; top: 10px; left: 10px; background: var(--ink); color: #fff;
+      font-size: 0.8rem; padding: 4px 10px; border-radius: 6px;
+    }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    button.btn {
+      background: var(--ink); color: #fff; border: none; border-radius: 8px; padding: 9px 14px;
+      cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    button.btn.secondary { background: var(--bg); color: var(--ink); border: 1px solid var(--border); }
+    button.btn.accent { background: var(--accent); }
+    button.btn.done { background: var(--done); }
+    .instruction-box { background: var(--bg); padding: 12px 14px; border-radius: 10px; font-size: 0.95rem; }
+    .phase { color: var(--accent); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stroke { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    .guide { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 6; stroke-linecap: round; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>AliveSketch</h1>
+        <p class="subtitle">30-Day Step-by-Step Drawing Coach — From Static Shapes to Lively Motion</p>
+      </div>
+      <div class="progress-pill" id="progressPill">0 / 30 Days Complete</div>
+    </header>
+
+    <div class="layout">
+      <div class="panel">
+        <div class="day-list" id="dayList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="phase" id="lessonPhase">Phase 1</div>
+        <h2 id="lessonTitle" style="margin-top: 2px;">Day 1</h2>
+        <p class="subtitle" id="lessonGoal"></p>
+
+        <div class="stage">
+          <div class="step-badge" id="stepBadge">Step 1 of 4</div>
+          <svg id="sketchSvg" viewBox="0 0 300 220"></svg>
+        </div>
+
+        <div class="controls">
+          <button class="btn secondary" id="prevStep">← Prev Step</button>
+          <button class="btn" id="nextStep">Next Step →</button>
+          <button class="btn accent" id="playAnim">▶ Auto-Play Steps</button>
+          <button class="btn secondary" id="toggleDone">Mark Day Complete</button>
+        </div>
+
+        <div class="instruction-box" id="stepInstruction"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const demos = {
+      manWalk: {
+        steps: [
+          {
+            text: "Start with a tilted 'Line of Action'—one sweeping curve from head to ground. Tilt it forward to create momentum.",
+            svg: `<path class="guide" d="M 155 40 Q 150 110 130 185" />`
+          },
+          {
+            text: "Add a simple circle for the head leaning slightly forward along the curve.",
+            svg: `<path class="guide" d="M 155 40 Q 150 110 130 185" />
+                  <circle class="stroke" cx="158" cy="48" r="16" />`
+          },
+          {
+            text: "Draw an oval/bean for the torso and swing the front leg forward, back leg pushing off the ground.",
+            svg: `<path class="guide" d="M 155 40 Q 150 110 130 185" />
+                  <circle class="stroke" cx="158" cy="48" r="16" />
+                  <path class="stroke" d="M 152 68 L 140 122" />
+                  <path class="stroke" d="M 140 122 L 176 155 L 182 192" />
+                  <path class="stroke" d="M 140 122 L 118 158 L 104 188" />`
+          },
+          {
+            text: "Add opposite swinging arms (left arm forward when right leg is forward) and a ground shadow line. Instant walk!",
+            svg: `<line class="guide" x1="60" y1="195" x2="240" y2="195" />
+                  <circle class="stroke" cx="158" cy="48" r="16" />
+                  <path class="stroke" d="M 152 68 L 140 122" />
+                  <path class="stroke" d="M 140 122 L 176 155 L 182 192" />
+                  <path class="stroke" d="M 140 122 L 118 158 L 104 188" />
+                  <path class="stroke" d="M 148 80 L 184 102 L 194 128" />
+                  <path class="stroke" d="M 148 80 L 118 106 L 106 130" />`
+          }
+        ]
+      },
+      treeWind: {
+        steps: [
+          {
+            text: "Instead of a straight rectangle, curve the trunk gently in the direction the wind is blowing.",
+            svg: `<path class="guide" d="M 145 190 Q 155 120 175 70" />`
+          },
+          {
+            text: "Draw two curved lines that narrow as they go up, flaring slightly at the roots.",
+            svg: `<path class="stroke" d="M 125 190 Q 145 140 160 85" />
+                  <path class="stroke" d="M 162 190 Q 160 140 172 85" />`
+          },
+          {
+            text: "Add 2–3 sweeping branches reaching toward the right (with the wind).",
+            svg: `<path class="stroke" d="M 125 190 Q 145 140 160 85" />
+                  <path class="stroke" d="M 162 190 Q 160 140 172 85" />
+                  <path class="stroke" d="M 154 125 Q 190 105 220 102" />
+                  <path class="stroke" d="M 160 100 Q 130 92 105 98" />`
+          },
+          {
+            text: "Group the leaves into simple tilted cloud shapes—plus two loose flying leaves to sell the wind.",
+            svg: `<path class="stroke" d="M 125 190 Q 145 140 160 85" />
+                  <path class="stroke" d="M 162 190 Q 160 140 172 85" />
+                  <path class="stroke" d="M 154 125 Q 190 105 220 102" />
+                  <path class="stroke" d="M 110 95 C 95 60, 145 30, 180 48 C 220 35, 255 75, 225 105 C 210 125, 130 125, 110 95 Z" />
+                  <path class="guide" d="M 235 65 Q 255 58 270 68" />
+                  <path class="guide" d="M 242 95 Q 262 90 278 98" />`
+          }
+        ]
+      },
+      houseLife: {
+        steps: [
+          {
+            text: "Start with a simple box and a tilted triangle roof—slightly off-center feels warmer than perfectly flat.",
+            svg: `<rect class="stroke" x="85" y="105" width="120" height="80" />
+                  <polygon class="stroke" points="72,105 145,55 218,105" />`
+          },
+          {
+            text: "Add a door, a window, and a small chimney so the house has a clear focal point.",
+            svg: `<rect class="stroke" x="85" y="105" width="120" height="80" />
+                  <polygon class="stroke" points="72,105 145,55 218,105" />
+                  <rect class="stroke" x="115" y="140" width="28" height="45" />
+                  <rect class="stroke" x="162" y="128" width="26" height="26" />
+                  <polyline class="stroke" points="180,79 180,52 196,52 196,90" />`
+          },
+          {
+            text: "Draw a curving pathway from the door toward the bottom edge—curves pull the viewer into the scene.",
+            svg: `<rect class="stroke" x="85" y="105" width="120" height="80" />
+                  <polygon class="stroke" points="72,105 145,55 218,105" />
+                  <rect class="stroke" x="115" y="140" width="28" height="45" />
+                  <rect class="stroke" x="162" y="128" width="26" height="26" />
+                  <polyline class="stroke" points="180,79 180,52 196,52 196,90" />
+                  <path class="stroke" d="M 118 185 Q 100 202 80 212" />
+                  <path class="stroke" d="M 140 185 Q 128 202 120 212" />`
+          },
+          {
+            text: "Add gentle S-curve smoke rising from the chimney and small bushes. Smoke immediately shows life inside.",
+            svg: `<rect class="stroke" x="85" y="105" width="120" height="80" />
+                  <polygon class="stroke" points="72,105 145,55 218,105" />
+                  <rect class="stroke" x="115" y="140" width="28" height="45" />
+                  <rect class="stroke" x="162" y="128" width="26" height="26" />
+                  <polyline class="stroke" points="180,79 180,52 196,52 196,90" />
+                  <path class="stroke" d="M 118 185 Q 100 202 80 212" />
+                  <path class="stroke" d="M 140 185 Q 128 202 120 212" />
+                  <path class="guide" d="M 188 46 Q 205 32 192 22 Q 182 14 205 8" />
+                  <path class="stroke" d="M 60 185 Q 68 165 85 185" />`
+          }
+        ]
+      }
+    };
+
+    const plan = Array.from({ length: 30 }, (_, i) => {
+      const day = i + 1;
+      if (day <= 10) return {
+        day, phase: "Phase 1: Shapes & Liveliness",
+        title: day === 1 ? "Curved Line of Action" : day === 2 ? "Swaying Tree Shapes" : day === 3 ? "A House That Feels Alive" : `Basic Form Study #${day}`,
+        goal: "Practice replacing stiff straight lines with simple, relaxed curves and shapes.",
+        demo: day % 3 === 1 ? "manWalk" : day % 3 === 2 ? "treeWind" : "houseLife"
+      };
+      if (day <= 20) return {
+        day, phase: "Phase 2: Movement & Weight",
+        title: `Action Pose & Flow #${day}`,
+        goal: "Show weight shifting forward when walking, running, or bending in the wind.",
+        demo: day % 2 === 0 ? "treeWind" : "manWalk"
+      };
+      return {
+        day, phase: "Phase 3: Living Scenes",
+        title: `Scene Storytelling #${day}`,
+        goal: "Combine figure, tree, and house with smoke, shadows, and directional curves.",
+        demo: day % 3 === 0 ? "houseLife" : day % 3 === 1 ? "manWalk" : "treeWind"
+      };
+    });
+
+    let activeDay = 0;
+    let activeStep = 0;
+    let animTimer = null;
+    const completed = new Set(JSON.parse(localStorage.getItem("alivesketch_done") || "[]"));
+
+    const dayList = document.getElementById("dayList");
+    const svg = document.getElementById("sketchSvg");
+    const stepBadge = document.getElementById("stepBadge");
+    const stepInstruction = document.getElementById("stepInstruction");
+    const lessonPhase = document.getElementById("lessonPhase");
+    const lessonTitle = document.getElementById("lessonTitle");
+    const lessonGoal = document.getElementById("lessonGoal");
+    const progressPill = document.getElementById("progressPill");
+    const toggleDoneBtn = document.getElementById("toggleDone");
+
+    function renderList() {
+      dayList.innerHTML = "";
+      plan.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "day-btn" + (idx === activeDay ? " active" : "") + (completed.has(p.day) ? " completed" : "");
+        btn.innerHTML = `<span>Day ${p.day}: ${p.title}</span><span class="tag">${completed.has(p.day) ? "✓" : "→"}</span>`;
+        btn.onclick = () => { stopAnim(); activeDay = idx; activeStep = 0; render(); };
+        dayList.appendChild(btn);
+      });
+      progressPill.textContent = `${completed.size} / 30 Days Complete`;
+    }
+
+    function renderLesson() {
+      const p = plan[activeDay];
+      const steps = demos[p.demo].steps;
+      lessonPhase.textContent = p.phase;
+      lessonTitle.textContent = `Day ${p.day} — ${p.title}`;
+      lessonGoal.textContent = p.goal;
+      stepBadge.textContent = `Step ${activeStep + 1} of ${steps.length}`;
+      stepInstruction.textContent = steps[activeStep].text;
+      svg.innerHTML = steps[activeStep].svg;
+      const isDone = completed.has(p.day);
+      toggleDoneBtn.textContent = isDone ? "✓ Completed" : "Mark Day Complete";
+      toggleDoneBtn.className = isDone ? "btn done" : "btn secondary";
+    }
+
+    function render() { renderList(); renderLesson(); }
+    function stopAnim() { if (animTimer) { clearInterval(animTimer); animTimer = null; } }
+
+    document.getElementById("prevStep").onclick = () => {
+      stopAnim();
+      activeStep = Math.max(0, activeStep - 1);
+      renderLesson();
+    };
+    document.getElementById("nextStep").onclick = () => {
+      stopAnim();
+      const total = demos[plan[activeDay].demo].steps.length;
+      activeStep = Math.min(total - 1, activeStep + 1);
+      renderLesson();
+    };
+    document.getElementById("playAnim").onclick = () => {
+      stopAnim();
+      activeStep = 0;
+      renderLesson();
+      const total = demos[plan[activeDay].demo].steps.length;
+      animTimer = setInterval(() => {
+        activeStep++;
+        if (activeStep >= total) { stopAnim(); return; }
+        renderLesson();
+      }, 1400);
+    };
+    toggleDoneBtn.onclick = () => {
+      const d = plan[activeDay].day;
+      completed.has(d) ? completed.delete(d) : completed.add(d);
+      localStorage.setItem("alivesketch_done", JSON.stringify([...completed]));
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>

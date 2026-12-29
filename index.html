@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AliveSketch — 30-Day Motion Drawing Coach</title>
+  <meta name="description" content="Interactive 30-day step-by-step drawing coach with stroke-by-stroke animation playback, tracing canvas, and unique motion lessons." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23cc5232'/%3E%3Cpath d='M9 23l11-11 3 3-11 11H9v-3z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19l7-7 3 3-7 7-3-3z" />
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+            <path d="M2 2l7.586 7.586" />
+          </svg>
+        </div>
+        <div>
+          <h1>AliveSketch</h1>
+          <p class="brand-sub">30-Day Motion Drawing Coach</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="progress-card" id="progressCard" title="Completed lessons">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 28 28">
+              <circle class="ring-track" cx="14" cy="14" r="11"></circle>
+              <circle class="ring-fill" id="progressRing" cx="14" cy="14" r="11" stroke-dasharray="69.115" stroke-dashoffset="69.115"></circle>
+            </svg>
+          </div>
+          <span id="progressText">0 / 30 Days</span>
+        </div>
+
+        <button class="icon-btn" id="themeToggle" type="button" title="Toggle light/dark studio theme" aria-label="Toggle theme">
+          <span id="themeIcon" aria-hidden="true">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-switch" role="tablist" aria-label="View mode">
+      <button type="button" id="tabStudio" class="active" role="tab" aria-selected="true">Studio Canvas</button>
+      <button type="button" id="tabLessons" role="tab" aria-selected="false">30-Day Plan</button>
+    </div>
+
+    <div class="workspace" id="workspace" data-view="studio">
+      <aside class="panel sidebar" aria-label="30-day curriculum">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="lessonSearch" type="search" placeholder="Search lessons or principles…" autocomplete="off" />
+        </div>
+
+        <div class="phase-tabs" role="tablist" aria-label="Filter by phase">
+          <button type="button" class="phase-tab active" data-phase="all">All</button>
+          <button type="button" class="phase-tab" data-phase="1">P1</button>
+          <button type="button" class="phase-tab" data-phase="2">P2</button>
+          <button type="button" class="phase-tab" data-phase="3">P3</button>
+        </div>
+
+        <div class="day-list" id="dayList"></div>
+      </aside>
+
+      <main class="panel studio">
+        <div class="lesson-header">
+          <div>
+            <div class="lesson-eyebrow">
+              <span class="phase-label" id="lessonPhase">Phase 1</span>
+              <span class="principle-tag" id="lessonPrinciple">Line of Action</span>
+            </div>
+            <h2 id="lessonTitle">Day 1 — Curved Line of Action</h2>
+            <p class="lesson-goal" id="lessonGoal"></p>
+          </div>
+          <button type="button" class="btn secondary" id="toggleDone">Mark Day Complete</button>
+        </div>
+
+        <div class="step-rail" id="stepRail" aria-label="Lesson steps"></div>
+
+        <div class="stage-frame" id="stageFrame">
+          <div class="stage-grid" id="stageGrid" aria-hidden="true"></div>
+          <svg class="guide-layer" id="sketchSvg" viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+          <canvas class="draw-canvas" id="drawCanvas" aria-label="Interactive tracing canvas"></canvas>
+          <div class="stage-badge" id="stepBadge">Step 1 of 4</div>
+          <div class="stage-mode-badge" id="modeBadge">Pen · Draw</div>
+        </div>
+
+        <div class="controls-row">
+          <div class="btn-group">
+            <button type="button" class="btn secondary" id="prevStep">← Prev</button>
+            <button type="button" class="btn" id="nextStep">Next Step →</button>
+            <button type="button" class="btn accent" id="playAnim">▶ Animate All</button>
+            <button type="button" class="btn secondary" id="replayStep" title="Replay current step stroke animation">↻ Replay</button>
+            <select id="speedSelect" class="speed-select" aria-label="Animation speed">
+              <option value="0.6">0.6×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2.2">2.2×</option>
+            </select>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="icon-btn active" id="toggleGuide" title="Toggle step guide overlay (G)">Guide</button>
+            <button type="button" class="icon-btn active" id="toggleHighlight" title="Highlight newest step strokes in terracotta">New in accent</button>
+            <button type="button" class="icon-btn" id="toggleGrid" title="Toggle drafting grid">Grid</button>
+          </div>
+        </div>
+
+        <div class="toolbar" aria-label="Tracing canvas tools">
+          <div class="tool-section">
+            <button type="button" class="icon-btn active" data-tool="pen" id="toolPen" title="Charcoal pen">Pen</button>
+            <button type="button" class="icon-btn" data-tool="marker" id="toolMarker" title="Soft translucent marker">Wash</button>
+            <button type="button" class="icon-btn" data-tool="eraser" id="toolEraser" title="Eraser">Erase</button>
+            <div class="tool-divider"></div>
+            <button type="button" class="swatch active" data-color="#1e2320" style="background:#1e2320" title="Charcoal ink" aria-label="Charcoal ink"></button>
+            <button type="button" class="swatch" data-color="#cc5232" style="background:#cc5232" title="Terracotta" aria-label="Terracotta"></button>
+            <button type="button" class="swatch" data-color="#2c7456" style="background:#2c7456" title="Forest sage" aria-label="Forest sage"></button>
+            <button type="button" class="swatch" data-color="#2f4f75" style="background:#2f4f75" title="Indigo" aria-label="Indigo"></button>
+            <button type="button" class="swatch" data-color="#6b6862" style="background:#6b6862" title="Graphite" aria-label="Graphite"></button>
+            <button type="button" class="swatch" data-color="#ebe6dc" style="background:#ebe6dc" title="Chalk ivory (great in dark mode)" aria-label="Chalk ivory"></button>
+          </div>
+
+          <div class="tool-section">
+            <label class="slider-label" title="Brush size">
+              Size
+              <input id="brushSize" type="range" min="1.5" max="16" step="0.5" value="3.5" />
+            </label>
+            <label class="slider-label" title="Guide opacity">
+              Guide
+              <input id="guideOpacity" type="range" min="0.1" max="1" step="0.05" value="0.6" />
+            </label>
+            <div class="tool-divider"></div>
+            <button type="button" class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+            <button type="button" class="icon-btn" id="redoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+            <button type="button" class="icon-btn" id="clearCanvas" title="Clear canvas">Clear</button>
+            <button type="button" class="icon-btn" id="exportPng" title="Download sketch as PNG">Export PNG</button>
+          </div>
+        </div>
+
+        <div class="coaching-grid">
+          <div class="note-box">
+            <h3 id="stepHeading">Step 1 instruction</h3>
+            <p id="stepInstruction"></p>
+          </div>
+          <div class="note-box tip-box">
+            <h3>Motion Coach Tip</h3>
+            <p id="lessonTip"></p>
+          </div>
+        </div>
+
+        <div class="shortcut-strip" aria-label="Keyboard shortcuts">
+          <span><kbd>←</kbd> <kbd>→</kbd> Change step</span>
+          <span><kbd>Space</kbd> Animate all</span>
+          <span><kbd>G</kbd> Toggle guide</span>
+          <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</span>
+          <span><kbd>D</kbd> Mark day done</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="lessons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
