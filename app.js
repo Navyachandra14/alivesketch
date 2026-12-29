@@ -402,12 +402,35 @@
   };
   el.watchPlayBtn.onclick = el.watchStage.onclick;
   el.watchScrub.addEventListener("input", (e) => {
-    setWatchPlaying(false);
     const frac = parseFloat(e.target.value) / 1000;
+    setWatchPlaying(false);
     renderWatchFrame(frac * watch.totalDur);
   });
 
-  // ── Header & Keyboard Wiring ──
+  // ── Header & Tab Switching ──
+  const tabDaily = $("tabDaily");
+  const tabPhoto = $("tabPhoto");
+  const dailyView = $("dailyView");
+  const photoView = $("photoView");
+  const dayNav = $("dayNav");
+  let activeTab = "daily";
+
+  function switchTab(tab) {
+    activeTab = tab;
+    const isDaily = tab === "daily";
+    tabDaily.classList.toggle("active", isDaily);
+    tabPhoto.classList.toggle("active", !isDaily);
+    tabDaily.setAttribute("aria-selected", String(isDaily));
+    tabPhoto.setAttribute("aria-selected", String(!isDaily));
+    dailyView.style.display = isDaily ? "" : "none";
+    photoView.style.display = isDaily ? "none" : "";
+    dayNav.style.visibility = isDaily ? "visible" : "hidden";
+    el.statText.style.visibility = isDaily ? "visible" : "hidden";
+  }
+
+  tabDaily.onclick = () => switchTab("daily");
+  tabPhoto.onclick = () => switchTab("photo");
+
   el.prevDay.onclick = () => goToDay(state.day - 1);
   el.nextDay.onclick = () => goToDay(state.day + 1);
   el.daySelect.onchange = (e) => goToDay(parseInt(e.target.value, 10) || 1);
@@ -423,6 +446,7 @@
       else if (e.key === " ") { e.preventDefault(); el.watchStage.onclick(); }
       return;
     }
+    if (activeTab !== "daily") return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "SELECT" || tag === "INPUT") return;
     if (e.key === "ArrowLeft") goToDay(state.day - 1);
@@ -433,4 +457,5 @@
   applyTheme(loadJson(STORE_THEME, "light"));
   initDaySelect();
   render();
+  if (typeof window.initPhotoSketch === "function") window.initPhotoSketch();
 })();

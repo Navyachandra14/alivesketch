@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AliveSketch — 90-Day Pencil Drawing Log</title>
-  <meta name="description" content="90 days of unique step-by-step monochrome pencil drawings—every single day features 1 tree, 1 house, and 1 animal or person built from simple shapes and numbers." />
+  <meta name="description" content="90 days of unique step-by-step monochrome pencil drawings plus a zero-storage photo-to-sketch guide." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2328'/%3E%3Cpath d='M9 23l11-11 3 3-11 11H9v-3z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
 /* AliveSketch — Simple GitHub-Inspired 90-Day Pencil Board
@@ -557,10 +557,135 @@ button, select {
   color: var(--muted);
 }
 
+/* ── GitHub-style Underline Tabs ── */
+.tab-bar {
+  border-top: 1px solid var(--border-muted);
+  background: var(--surface);
+}
+
+.tab-bar-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 6px;
+}
+
+.nav-tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.nav-tab:hover {
+  color: var(--ink);
+}
+
+.nav-tab.active {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+
+/* ── Photo to Sketch Tab ── */
+.dropzone {
+  background: var(--surface);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 56px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  color: var(--muted);
+  transition: border-color 0.14s, background 0.14s;
+}
+
+.dropzone.dragover {
+  border-color: var(--ink);
+  background: var(--subtle);
+}
+
+.dropzone h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dropzone p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.photo-step-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.photo-step-canvas canvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.photo-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface-head);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.detail-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  min-width: 180px;
+}
+
+.photo-watch-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+}
+
+.photo-watch-stage canvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
 /* ── Responsive ── */
 @media (max-width: 760px) {
-  .topbar-inner {
-    padding: 10px 12px;
+  .topbar-inner,
+  .tab-bar-inner {
+    padding-left: 12px;
+    padding-right: 12px;
   }
   .container {
     padding: 14px 12px 32px;
@@ -584,7 +709,7 @@ button, select {
     background: #fff !important;
     color: #000 !important;
   }
-  .topbar, .grid-card, .panel-actions, .modal-backdrop {
+  .topbar, .grid-card, .panel-actions, .photo-footer, .modal-backdrop, .dropzone {
     display: none !important;
   }
   .container {
@@ -621,7 +746,7 @@ button, select {
         <span class="brand-meta">/ 90-day-pencil-log</span>
       </div>
 
-      <div class="day-nav" aria-label="Navigate days">
+      <div class="day-nav" id="dayNav" aria-label="Navigate days">
         <button type="button" class="btn" id="prevDay" aria-label="Previous day">←</button>
         <select class="day-select" id="daySelect" aria-label="Jump to day"></select>
         <button type="button" class="btn" id="nextDay" aria-label="Next day">→</button>
@@ -629,13 +754,22 @@ button, select {
 
       <div class="topbar-right">
         <span class="stat-text" id="statText">0/90 days</span>
-        <button type="button" class="btn" id="printBtn" title="Print today's 3-panel sheet">Print</button>
+        <button type="button" class="btn" id="printBtn" title="Print current sheet">Print</button>
         <button type="button" class="btn" id="themeBtn" aria-label="Toggle dark mode">☾</button>
       </div>
     </div>
+
+    <!-- Clean GitHub-style underline navigation tabs -->
+    <nav class="tab-bar" aria-label="Sections">
+      <div class="tab-bar-inner">
+        <button type="button" class="nav-tab active" id="tabDaily" data-tab="daily" aria-selected="true">90-Day Log</button>
+        <button type="button" class="nav-tab" id="tabPhoto" data-tab="photo" aria-selected="false">Photo to Sketch</button>
+      </div>
+    </nav>
   </header>
 
-  <main class="container">
+  <!-- TAB 1: 90-Day 3-Panel Pencil Board -->
+  <main class="container" id="dailyView">
     <div class="day-summary">
       <h1 id="dayTitle">Day 1</h1>
       <p id="dayProgressText">0 of 3 drawn today · Pure pencil, simple shapes &amp; numbers</p>
@@ -659,7 +793,55 @@ button, select {
     </section>
   </main>
 
-  <!-- Minimal Animated Pencil Player Modal -->
+  <!-- TAB 2: Zero-Storage Photo to Pencil Sketch Guide -->
+  <main class="container" id="photoView" style="display:none">
+    <div class="day-summary">
+      <h1>Photo to Sketch</h1>
+      <p>Convert any photo into a 4-step monochrome pencil guide · No upload, no storage</p>
+    </div>
+
+    <input type="file" id="photoInput" accept="image/*" hidden />
+
+    <section class="dropzone" id="photoDropzone">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <circle cx="8.5" cy="8.5" r="1.5" />
+        <path d="M21 15l-5-5L5 21" />
+      </svg>
+      <h2>Drop a photo here or choose an image</h2>
+      <p>Processed strictly in your browser memory and cleared on refresh.</p>
+      <button type="button" class="btn primary" id="choosePhotoBtn">Choose photo</button>
+    </section>
+
+    <article class="panel-card" id="photoResultCard" style="display:none">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <span class="panel-tag">Photo</span>
+          <span class="panel-title" id="photoTitle">Your sketch</span>
+          <span class="seed-pill">In memory · <strong>Not saved</strong></span>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn" id="photoWatchBtn">▶ Watch</button>
+          <button type="button" class="btn" id="photoResetBtn">New photo</button>
+        </div>
+      </div>
+
+      <div class="steps-row" id="photoStepsRow"></div>
+
+      <div class="photo-footer">
+        <label class="detail-control">
+          <span>Detail</span>
+          <input type="range" class="scrub" id="photoDetail" min="1" max="100" value="55" aria-label="Sketch detail level" />
+        </label>
+        <div class="panel-actions">
+          <button type="button" class="btn" id="dlSheetBtn">Download 4-step sheet</button>
+          <button type="button" class="btn primary" id="dlSketchBtn">Download sketch</button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Minimal Animated Pencil Player Modal (90-Day SVG Drawings) -->
   <div class="modal-backdrop" id="watchModal" role="dialog" aria-modal="true" aria-labelledby="watchTitle">
     <div class="modal">
       <div class="modal-head">
@@ -690,6 +872,29 @@ button, select {
           <input type="range" class="scrub" id="watchScrub" min="0" max="1000" value="0" aria-label="Animation progress" />
         </div>
         <p class="watch-tip" id="watchTip"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Animated Pencil Player Modal (Photo to Sketch) -->
+  <div class="modal-backdrop" id="photoWatchModal" role="dialog" aria-modal="true" aria-labelledby="photoWatchTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="photoWatchTitle">Photo guide</div>
+          <div class="modal-sub" id="photoWatchSub">Step 1 of 4</div>
+        </div>
+        <button type="button" class="btn" id="closePhotoWatch" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="watch-stage photo-watch-stage" title="Click to play or pause">
+          <canvas id="photoWatchCanvas"></canvas>
+        </div>
+        <div class="watch-bar">
+          <button type="button" class="btn primary" id="photoWatchPlay">❚❚ Pause</button>
+          <input type="range" class="scrub" id="photoWatchScrub" min="0" max="1000" value="0" aria-label="Photo guide animation progress" />
+        </div>
+        <p class="watch-tip" id="photoWatchTip"></p>
       </div>
     </div>
   </div>
@@ -1960,6 +2165,679 @@ button, select {
 
 </script>
   <script>
+/* AliveSketch — Client-Side Photo to Pencil Sketch Guide (Zero Storage)
+ * Runs 100% locally in browser memory. Images are never uploaded or saved.
+ * Generates 4 progressive monochrome graphite stages:
+ *   1. Soft 2H guide   (major silhouette & faint proportions)
+ *   2. Main lines (HB) (clean structural contours)
+ *   3. Crisp 4B lines  (classic Color Dodge pencil linework)
+ *   4. Shade & tone    (4B lines + soft tone + diagonal graphite hatching)
+ */
+(function () {
+  "use strict";
+
+  const MAX_DIM = 640;
+  const PAPER = [255, 253, 249]; // #fffdf9
+  const GRAPHITE_2H = [152, 156, 160];
+  const GRAPHITE_HB = [64, 70, 78];
+  const GRAPHITE_4B = [31, 35, 40];
+
+  // State lives purely in memory — cleared automatically on reload
+  const state = {
+    hasImage: false,
+    fileName: "sketch",
+    width: 0,
+    height: 0,
+    detail: 55, // 1..100
+    baseGray: null,
+    stages: [], // 4 offscreen <canvas> elements
+    anim: {
+      playing: false,
+      progress: 0, // 0..1 across all 4 stages
+      duration: 12.0, // seconds
+      raf: null,
+      lastTs: null
+    }
+  };
+
+  // DOM refs initialized by initPhotoTab()
+  let el = {};
+
+  function clamp(v, min, max) {
+    return v < min ? min : v > max ? max : v;
+  }
+
+  // Fast separable 1D box blur (O(W*H) regardless of radius)
+  function boxBlurH(src, dst, w, h, r) {
+    const iarr = 1 / (r + r + 1);
+    for (let y = 0; y < h; y++) {
+      let ti = y * w;
+      let li = ti;
+      let ri = ti + r;
+      const fv = src[ti];
+      const lv = src[ti + w - 1];
+      let val = (r + 1) * fv;
+      for (let j = 0; j < r; j++) val += src[ti + Math.min(j, w - 1)];
+      for (let j = 0; j <= r; j++) {
+        val += src[Math.min(ri++, y * w + w - 1)] - fv;
+        dst[ti++] = val * iarr;
+      }
+      for (let j = r + 1; j < w - r; j++) {
+        val += src[ri++] - src[li++];
+        dst[ti++] = val * iarr;
+      }
+      for (let j = w - r; j < w; j++) {
+        val += lv - src[li++];
+        dst[ti++] = val * iarr;
+      }
+    }
+  }
+
+  function boxBlurV(src, dst, w, h, r) {
+    const iarr = 1 / (r + r + 1);
+    for (let x = 0; x < w; x++) {
+      let ti = x;
+      let li = ti;
+      let ri = ti + r * w;
+      const fv = src[ti];
+      const lv = src[ti + w * (h - 1)];
+      let val = (r + 1) * fv;
+      for (let j = 0; j < r; j++) val += src[ti + Math.min(j, h - 1) * w];
+      for (let j = 0; j <= r; j++) {
+        val += src[Math.min(ri, x + w * (h - 1))] - fv;
+        dst[ti] = val * iarr;
+        ri += w;
+        ti += w;
+      }
+      for (let j = r + 1; j < h - r; j++) {
+        val += src[ri] - src[li];
+        dst[ti] = val * iarr;
+        li += w;
+        ri += w;
+        ti += w;
+      }
+      for (let j = h - r; j < h; j++) {
+        val += lv - src[li];
+        dst[ti] = val * iarr;
+        li += w;
+        ti += w;
+      }
+    }
+  }
+
+  function gaussianBlur(src, w, h, radius) {
+    const r = Math.max(1, Math.min(Math.floor(Math.min(w, h) / 4), Math.round(radius)));
+    const a = new Float32Array(src);
+    const b = new Float32Array(src.length);
+    for (let pass = 0; pass < 3; pass++) {
+      boxBlurH(a, b, w, h, r);
+      boxBlurV(b, a, w, h, r);
+    }
+    return a;
+  }
+
+  // Sobel gradient magnitude normalized 0..255
+  function sobelEdges(gray, w, h) {
+    const out = new Float32Array(w * h);
+    for (let y = 1; y < h - 1; y++) {
+      const row = y * w;
+      for (let x = 1; x < w - 1; x++) {
+        const i = row + x;
+        const tl = gray[i - w - 1], tc = gray[i - w], tr = gray[i - w + 1];
+        const ml = gray[i - 1],                      mr = gray[i + 1];
+        const bl = gray[i + w - 1], bc = gray[i + w], br = gray[i + w + 1];
+        const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+        const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+        out[i] = Math.min(255, Math.sqrt(gx * gx + gy * gy) * 0.55);
+      }
+    }
+    return out;
+  }
+
+  // Stretch contrast using 2nd and 98th percentile so dim photos still sketch crisply
+  function autoContrast(gray) {
+    const hist = new Uint32Array(256);
+    const len = gray.length;
+    for (let i = 0; i < len; i++) hist[clamp(Math.round(gray[i]), 0, 255)]++;
+    const lowTarget = len * 0.02;
+    const highTarget = len * 0.98;
+    let sum = 0, lo = 0, hi = 255;
+    for (let i = 0; i < 256; i++) {
+      sum += hist[i];
+      if (sum >= lowTarget) { lo = i; break; }
+    }
+    sum = 0;
+    for (let i = 255; i >= 0; i--) {
+      sum += hist[i];
+      if (len - sum <= highTarget) { hi = i; break; }
+    }
+    const span = Math.max(24, hi - lo);
+    const out = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      out[i] = clamp(((gray[i] - lo) / span) * 255, 0, 255);
+    }
+    return out;
+  }
+
+  function makeCanvasFromInk(inkAlpha, color, w, h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d");
+    const img = ctx.createImageData(w, h);
+    const d = img.data;
+    const [pr, pg, pb] = PAPER;
+    const [gr, gg, gb] = color;
+    for (let i = 0; i < inkAlpha.length; i++) {
+      const a = clamp(inkAlpha[i], 0, 1);
+      const o = i * 4;
+      d[o] = Math.round(pr + (gr - pr) * a);
+      d[o + 1] = Math.round(pg + (gg - pg) * a);
+      d[o + 2] = Math.round(pb + (gb - pb) * a);
+      d[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return c;
+  }
+
+  function smoothstep(edge0, edge1, x) {
+    const t = clamp((x - edge0) / Math.max(0.0001, edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  // Build all 4 monochrome graphite step canvases from baseGray
+  function buildStages() {
+    if (!state.baseGray) return;
+    const w = state.width;
+    const h = state.height;
+    const len = w * h;
+    const gray = state.baseGray;
+
+    // Detail slider (1..100) tunes edge sensitivity & delicate pencil sharpness
+    const dNorm = state.detail / 100; // 0..1
+    const edgeLo1 = 28 - dNorm * 10;
+    const edgeHi1 = 76 - dNorm * 18;
+    const edgeLo2 = 16 - dNorm * 7;
+    const edgeHi2 = 52 - dNorm * 14;
+    const dodgeRadius = Math.max(2, Math.round(2.5 + (1 - dNorm) * 4.5));
+    const dodgeGamma = 1.85 + dNorm * 0.7;
+
+    // Stage 1: Crisp faint 2H guide — major shapes & proportions, light enough to draw over
+    const guideBlur = gaussianBlur(gray, w, h, 3);
+    const guideEdges = sobelEdges(guideBlur, w, h);
+    const ink1 = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      ink1[i] = smoothstep(edgeLo1, edgeHi1, guideEdges[i]) * 0.68;
+    }
+
+    // Stage 2: Clean medium HB structural contours
+    const medBlur = gaussianBlur(gray, w, h, 1);
+    const medEdges = sobelEdges(medBlur, w, h);
+    const ink2 = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const major = ink1[i] * 0.42;
+      const contour = smoothstep(edgeLo2, edgeHi2, medEdges[i]) * 0.90;
+      ink2[i] = Math.min(1, Math.max(major, contour));
+    }
+
+    // Stage 3: Tight Color Dodge + crisp contours for halo-free 4B graphite linework
+    const inv = new Float32Array(len);
+    for (let i = 0; i < len; i++) inv[i] = 255 - gray[i];
+    const blurInv = gaussianBlur(inv, w, h, dodgeRadius);
+    const ink3 = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const denom = Math.max(1, 255 - blurInv[i]);
+      const dodge = Math.min(255, (gray[i] * 255) / denom) / 255;
+      const sketchDark = 1 - Math.pow(dodge, dodgeGamma);
+      const fineLine = smoothstep(0.08, 0.78, sketchDark) * 0.88;
+      ink3[i] = Math.min(1, Math.max(fineLine, ink2[i] * 0.82));
+    }
+
+    // Stage 4: Finished monochrome graphite sketch (crisp lines + airy tone + hand-drawn diagonal hatching)
+    const ink4 = new Float32Array(len);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        const gNorm = gray[i] / 255; // 0 dark .. 1 light
+        const darkness = 1 - gNorm;
+        // Soft airy graphite base tone (never muddy solid black blocks)
+        let tone = smoothstep(0.24, 0.96, darkness) * (0.20 + dNorm * 0.10);
+
+        // Organic 45° diagonal pencil hatching in midtones & shadows
+        if (darkness > 0.28) {
+          const wobble = Math.sin(x * 0.08 - y * 0.06) * 0.7;
+          const hatchWave = Math.sin((x + y) * 0.72 + wobble);
+          if (hatchWave > 0.38) {
+            tone += smoothstep(0.28, 0.78, darkness) * 0.26;
+          }
+        }
+        // Subtle counter-hatching only in deepest shadows
+        if (darkness > 0.62) {
+          const crossWave = Math.sin((x - y) * 0.68);
+          if (crossWave > 0.44) {
+            tone += smoothstep(0.62, 0.94, darkness) * 0.22;
+          }
+        }
+
+        // Delicate paper tooth
+        const grain = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1) * 0.025;
+        ink4[i] = clamp(Math.max(ink3[i], tone) + grain, 0, 0.92);
+      }
+    }
+
+    state.stages = [
+      makeCanvasFromInk(ink1, GRAPHITE_2H, w, h),
+      makeCanvasFromInk(ink2, GRAPHITE_HB, w, h),
+      makeCanvasFromInk(ink3, GRAPHITE_4B, w, h),
+      makeCanvasFromInk(ink4, GRAPHITE_4B, w, h)
+    ];
+
+    renderPhotoPanel();
+  }
+
+  function loadImageFile(file) {
+    if (!file || !file.type.startsWith("image/")) {
+      return;
+    }
+    const baseName = (file.name || "sketch").replace(/\.[^.]+$/, "").replace(/[^a-z0-9-_]+/gi, "-").toLowerCase() || "sketch";
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, MAX_DIM / Math.max(img.width, img.height));
+        const w = Math.max(64, Math.round(img.width * scale));
+        const h = Math.max(64, Math.round(img.height * scale));
+        const tmp = document.createElement("canvas");
+        tmp.width = w;
+        tmp.height = h;
+        const tctx = tmp.getContext("2d");
+        tctx.fillStyle = "#ffffff";
+        tctx.fillRect(0, 0, w, h);
+        tctx.drawImage(img, 0, 0, w, h);
+
+        const data = tctx.getImageData(0, 0, w, h).data;
+        const gray = new Float32Array(w * h);
+        for (let i = 0; i < gray.length; i++) {
+          const o = i * 4;
+          gray[i] = 0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2];
+        }
+
+        state.width = w;
+        state.height = h;
+        state.fileName = baseName;
+        state.baseGray = autoContrast(gray);
+        state.hasImage = true;
+        buildStages();
+      } finally {
+        // Release memory immediately — zero storage kept
+        URL.revokeObjectURL(objUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+    };
+    img.src = objUrl;
+  }
+
+  const STEP_META = [
+    { label: "Soft 2H guide", tip: "Lightly sketch only the biggest outer shapes and proportions." },
+    { label: "Main lines (HB)", tip: "Connect the major outlines and edges with calm medium strokes." },
+    { label: "Crisp details (4B)", tip: "Darken the main features and expressive contour lines." },
+    { label: "Shade & tone", tip: "Build gentle diagonal hatching in shadows to bring depth alive." }
+  ];
+
+  function renderPhotoPanel() {
+    if (!state.hasImage) {
+      el.dropzone.style.display = "flex";
+      el.resultCard.style.display = "none";
+      return;
+    }
+    el.dropzone.style.display = "none";
+    el.resultCard.style.display = "block";
+    el.photoTitle.textContent = state.fileName.replace(/-/g, " ");
+
+    el.stepsRow.innerHTML = "";
+    state.stages.forEach((stageCanvas, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "step-box";
+      btn.title = `Watch from Step ${idx + 1}`;
+
+      const frame = document.createElement("div");
+      frame.className = "step-canvas photo-step-canvas";
+      const display = document.createElement("canvas");
+      display.width = stageCanvas.width;
+      display.height = stageCanvas.height;
+      display.getContext("2d").drawImage(stageCanvas, 0, 0);
+      frame.appendChild(display);
+
+      const cap = document.createElement("div");
+      cap.className = "step-caption";
+      cap.innerHTML = `<span class="step-num">${idx + 1}.</span><span class="step-name">${STEP_META[idx].label}</span>`;
+
+      btn.appendChild(frame);
+      btn.appendChild(cap);
+      btn.onclick = () => openPhotoWatch(idx);
+      el.stepsRow.appendChild(btn);
+    });
+  }
+
+  // ── Download 4-step landscape sheet PNG ──
+  function downloadSheet() {
+    if (!state.hasImage || state.stages.length !== 4) return;
+    const sw = state.width;
+    const sh = state.height;
+    const pad = 28;
+    const gap = 18;
+    const headerH = 64;
+    const labelH = 34;
+    const footerH = 38;
+    const thumbW = 420;
+    const thumbH = Math.round((sh / sw) * thumbW);
+
+    const W = pad * 2 + thumbW * 4 + gap * 3;
+    const H = headerH + thumbH + labelH + footerH + pad;
+
+    const out = document.createElement("canvas");
+    out.width = W;
+    out.height = H;
+    const ctx = out.getContext("2d");
+
+    ctx.fillStyle = "#f6f8fa";
+    ctx.fillRect(0, 0, W, H);
+
+    // Header text
+    ctx.fillStyle = "#1f2328";
+    ctx.font = "600 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+    ctx.fillText(`AliveSketch · ${state.fileName.replace(/-/g, " ")}`, pad, 40);
+
+    ctx.fillStyle = "#59636e";
+    ctx.font = "500 14px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "right";
+    ctx.fillText("4-step pencil guide · no color", W - pad, 39);
+    ctx.textAlign = "left";
+
+    // Draw each of the 4 steps cleanly framed on warm paper
+    state.stages.forEach((cv, i) => {
+      const x = pad + i * (thumbW + gap);
+      const y = headerH;
+
+      ctx.fillStyle = "#fffdf9";
+      ctx.strokeStyle = "#d0d7de";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, thumbW, thumbH);
+      ctx.drawImage(cv, x, y, thumbW, thumbH);
+      ctx.strokeRect(x, y, thumbW, thumbH);
+
+      ctx.fillStyle = "#1f2328";
+      ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+      ctx.fillText(`${i + 1}. ${STEP_META[i].label}`, x + 2, y + thumbH + 24);
+    });
+
+    // Subtle footer
+    ctx.fillStyle = "#59636e";
+    ctx.font = "400 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+    ctx.fillText("Draw lightly first (2H), then outline (HB/4B), and finish with gentle diagonal shading.", pad, H - 16);
+
+    triggerDownload(out, `alivesketch-${state.fileName}-4step-guide.png`);
+  }
+
+  function downloadFinalSketch() {
+    if (!state.hasImage || !state.stages[3]) return;
+    triggerDownload(state.stages[3], `alivesketch-${state.fileName}-sketch.png`);
+  }
+
+  function triggerDownload(canvas, filename) {
+    const a = document.createElement("a");
+    a.download = filename;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  }
+
+  // ── Animated Progressive Watch Modal (diagonal pencil sweep across each step) ──
+  function drawPencilSprite(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "rgba(31,35,40,0.18)";
+    ctx.beginPath();
+    ctx.ellipse(2, 4, 8, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(-0.68);
+    // Sharpened wood cone
+    ctx.fillStyle = "#e6d6bc";
+    ctx.strokeStyle = "#2c2a26";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(18, -9);
+    ctx.lineTo(18, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Graphite tip
+    ctx.fillStyle = "#181816";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(7, -3.5);
+    ctx.lineTo(7, 3.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Matte hexagonal body
+    ctx.fillStyle = "#52524d";
+    ctx.fillRect(18, -9, 66, 18);
+    ctx.strokeRect(18, -9, 66, 18);
+
+    // Ferrule & eraser
+    ctx.fillStyle = "#b8b6af";
+    ctx.fillRect(84, -9, 10, 18);
+    ctx.strokeRect(84, -9, 10, 18);
+    ctx.fillStyle = "#d8d4ca";
+    ctx.fillRect(94, -8, 11, 16);
+    ctx.strokeRect(94, -8, 11, 16);
+    ctx.restore();
+  }
+
+  function renderPhotoWatchFrame(prog) {
+    if (!state.hasImage) return;
+    const p = clamp(prog, 0, 1);
+    state.anim.progress = p;
+
+    const cv = el.watchCanvas;
+    const ctx = cv.getContext("2d");
+    const w = cv.width;
+    const h = cv.height;
+
+    const stepFloat = p * 4;
+    const stepIdx = Math.min(3, Math.floor(stepFloat));
+    const localP = p >= 1 ? 1 : stepFloat - stepIdx;
+
+    // Base warm paper
+    ctx.fillStyle = "#fffdf9";
+    ctx.fillRect(0, 0, w, h);
+
+    // Previous completed step behind the diagonal sweep
+    if (stepIdx > 0) {
+      ctx.drawImage(state.stages[stepIdx - 1], 0, 0, w, h);
+    }
+
+    // Soft progressive reveal of current step (left-to-right slightly angled sweep)
+    ctx.save();
+    ctx.beginPath();
+    const sweepW = w + h * 0.25;
+    const edgeX = localP * sweepW;
+    ctx.moveTo(0, 0);
+    ctx.lineTo(edgeX, 0);
+    ctx.lineTo(edgeX - h * 0.25, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(state.stages[stepIdx], 0, 0, w, h);
+    ctx.restore();
+
+    // Animated pencil tip oscillating smoothly down & up along the active drawing edge
+    if (state.anim.playing && p < 0.995) {
+      const osc = (Math.sin(localP * Math.PI * 10) * 0.5 + 0.5);
+      const py = 24 + osc * (h - 48);
+      const px = clamp(edgeX - (py / h) * h * 0.25, 16, w - 16);
+      drawPencilSprite(ctx, px, py);
+    }
+
+    el.watchScrub.value = String(Math.round(p * 1000));
+    el.watchSub.textContent = `Step ${stepIdx + 1} of 4 · ${STEP_META[stepIdx].label}`;
+    el.watchTip.textContent = STEP_META[stepIdx].tip;
+  }
+
+  function stopAnim() {
+    if (state.anim.raf != null) {
+      cancelAnimationFrame(state.anim.raf);
+      state.anim.raf = null;
+    }
+    state.anim.lastTs = null;
+  }
+
+  function setAnimPlaying(playing) {
+    state.anim.playing = playing;
+    if (playing) {
+      el.watchPlayBtn.textContent = "❚❚ Pause";
+      state.anim.lastTs = performance.now();
+      state.anim.raf = requestAnimationFrame(animTick);
+    } else {
+      stopAnim();
+      el.watchPlayBtn.textContent = state.anim.progress >= 0.995 ? "↻ Replay" : "▶ Play";
+      renderPhotoWatchFrame(state.anim.progress);
+    }
+  }
+
+  function animTick(now) {
+    if (!state.anim.playing) return;
+    const dt = Math.min(0.08, (now - (state.anim.lastTs || now)) / 1000);
+    state.anim.lastTs = now;
+    const next = state.anim.progress + dt / state.anim.duration;
+    if (next >= 1) {
+      renderPhotoWatchFrame(1);
+      setAnimPlaying(false);
+      return;
+    }
+    renderPhotoWatchFrame(next);
+    state.anim.raf = requestAnimationFrame(animTick);
+  }
+
+  function openPhotoWatch(startStepIdx) {
+    if (!state.hasImage) return;
+    el.watchTitle.textContent = `${state.fileName.replace(/-/g, " ")} — pencil guide`;
+    el.watchCanvas.width = state.width;
+    el.watchCanvas.height = state.height;
+    el.watchModal.classList.add("open");
+    renderPhotoWatchFrame(startStepIdx / 4);
+    setAnimPlaying(true);
+  }
+
+  function closePhotoWatch() {
+    setAnimPlaying(false);
+    el.watchModal.classList.remove("open");
+  }
+
+  function resetPhoto() {
+    closePhotoWatch();
+    state.hasImage = false;
+    state.baseGray = null;
+    state.stages = [];
+    el.fileInput.value = "";
+    renderPhotoPanel();
+  }
+
+  window.initPhotoSketch = function () {
+    el = {
+      dropzone: document.getElementById("photoDropzone"),
+      fileInput: document.getElementById("photoInput"),
+      chooseBtn: document.getElementById("choosePhotoBtn"),
+      resultCard: document.getElementById("photoResultCard"),
+      photoTitle: document.getElementById("photoTitle"),
+      stepsRow: document.getElementById("photoStepsRow"),
+      watchBtn: document.getElementById("photoWatchBtn"),
+      resetBtn: document.getElementById("photoResetBtn"),
+      detailSlider: document.getElementById("photoDetail"),
+      dlSheetBtn: document.getElementById("dlSheetBtn"),
+      dlSketchBtn: document.getElementById("dlSketchBtn"),
+      watchModal: document.getElementById("photoWatchModal"),
+      watchTitle: document.getElementById("photoWatchTitle"),
+      watchSub: document.getElementById("photoWatchSub"),
+      watchCanvas: document.getElementById("photoWatchCanvas"),
+      watchPlayBtn: document.getElementById("photoWatchPlay"),
+      watchScrub: document.getElementById("photoWatchScrub"),
+      watchTip: document.getElementById("photoWatchTip"),
+      closeWatch: document.getElementById("closePhotoWatch")
+    };
+
+    if (!el.dropzone) return;
+
+    el.chooseBtn.onclick = () => el.fileInput.click();
+    el.fileInput.onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) loadImageFile(f);
+    };
+
+    // Drag & drop support
+    el.dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      el.dropzone.classList.add("dragover");
+    });
+    el.dropzone.addEventListener("dragleave", () => el.dropzone.classList.remove("dragover"));
+    el.dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      el.dropzone.classList.remove("dragover");
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) loadImageFile(f);
+    });
+
+    el.watchBtn.onclick = () => openPhotoWatch(0);
+    el.resetBtn.onclick = resetPhoto;
+    el.dlSheetBtn.onclick = downloadSheet;
+    el.dlSketchBtn.onclick = downloadFinalSketch;
+
+    let rebuildTimer = null;
+    el.detailSlider.addEventListener("input", (e) => {
+      state.detail = parseInt(e.target.value, 10) || 55;
+      clearTimeout(rebuildTimer);
+      rebuildTimer = setTimeout(buildStages, 70);
+    });
+
+    // Modal controls
+    el.closeWatch.onclick = closePhotoWatch;
+    el.watchModal.addEventListener("click", (e) => {
+      if (e.target === el.watchModal) closePhotoWatch();
+    });
+    const togglePlay = () => {
+      if (state.anim.playing) setAnimPlaying(false);
+      else {
+        if (state.anim.progress >= 0.995) renderPhotoWatchFrame(0);
+        setAnimPlaying(true);
+      }
+    };
+    el.watchCanvas.onclick = togglePlay;
+    el.watchPlayBtn.onclick = togglePlay;
+    el.watchScrub.addEventListener("input", (e) => {
+      const target = parseFloat(e.target.value) / 1000;
+      setAnimPlaying(false);
+      renderPhotoWatchFrame(target);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!el.watchModal.classList.contains("open")) return;
+      if (e.key === "Escape") closePhotoWatch();
+      else if (e.key === " ") {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+  };
+})();
+
+</script>
+  <script>
 /* AliveSketch — Simple 90-Day 3-Panel Pencil Board Engine
  * Every day renders 3 separate panels: Tree, House, and Animal/Person.
  * Each panel displays all 4 steps side-by-side + an optional minimal animated pencil player.
@@ -2364,12 +3242,35 @@ button, select {
   };
   el.watchPlayBtn.onclick = el.watchStage.onclick;
   el.watchScrub.addEventListener("input", (e) => {
-    setWatchPlaying(false);
     const frac = parseFloat(e.target.value) / 1000;
+    setWatchPlaying(false);
     renderWatchFrame(frac * watch.totalDur);
   });
 
-  // ── Header & Keyboard Wiring ──
+  // ── Header & Tab Switching ──
+  const tabDaily = $("tabDaily");
+  const tabPhoto = $("tabPhoto");
+  const dailyView = $("dailyView");
+  const photoView = $("photoView");
+  const dayNav = $("dayNav");
+  let activeTab = "daily";
+
+  function switchTab(tab) {
+    activeTab = tab;
+    const isDaily = tab === "daily";
+    tabDaily.classList.toggle("active", isDaily);
+    tabPhoto.classList.toggle("active", !isDaily);
+    tabDaily.setAttribute("aria-selected", String(isDaily));
+    tabPhoto.setAttribute("aria-selected", String(!isDaily));
+    dailyView.style.display = isDaily ? "" : "none";
+    photoView.style.display = isDaily ? "none" : "";
+    dayNav.style.visibility = isDaily ? "visible" : "hidden";
+    el.statText.style.visibility = isDaily ? "visible" : "hidden";
+  }
+
+  tabDaily.onclick = () => switchTab("daily");
+  tabPhoto.onclick = () => switchTab("photo");
+
   el.prevDay.onclick = () => goToDay(state.day - 1);
   el.nextDay.onclick = () => goToDay(state.day + 1);
   el.daySelect.onchange = (e) => goToDay(parseInt(e.target.value, 10) || 1);
@@ -2385,6 +3286,7 @@ button, select {
       else if (e.key === " ") { e.preventDefault(); el.watchStage.onclick(); }
       return;
     }
+    if (activeTab !== "daily") return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "SELECT" || tag === "INPUT") return;
     if (e.key === "ArrowLeft") goToDay(state.day - 1);
@@ -2395,6 +3297,7 @@ button, select {
   applyTheme(loadJson(STORE_THEME, "light"));
   initDaySelect();
   render();
+  if (typeof window.initPhotoSketch === "function") window.initPhotoSketch();
 })();
 
 </script>

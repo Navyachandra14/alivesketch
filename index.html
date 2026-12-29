@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AliveSketch — 90-Day Pencil Drawing Log</title>
-  <meta name="description" content="90 days of unique step-by-step monochrome pencil drawings—every single day features 1 tree, 1 house, and 1 animal or person built from simple shapes and numbers." />
+  <meta name="description" content="90 days of unique step-by-step monochrome pencil drawings plus a zero-storage photo-to-sketch guide." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2328'/%3E%3Cpath d='M9 23l11-11 3 3-11 11H9v-3z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -20,7 +20,7 @@
         <span class="brand-meta">/ 90-day-pencil-log</span>
       </div>
 
-      <div class="day-nav" aria-label="Navigate days">
+      <div class="day-nav" id="dayNav" aria-label="Navigate days">
         <button type="button" class="btn" id="prevDay" aria-label="Previous day">←</button>
         <select class="day-select" id="daySelect" aria-label="Jump to day"></select>
         <button type="button" class="btn" id="nextDay" aria-label="Next day">→</button>
@@ -28,13 +28,22 @@
 
       <div class="topbar-right">
         <span class="stat-text" id="statText">0/90 days</span>
-        <button type="button" class="btn" id="printBtn" title="Print today's 3-panel sheet">Print</button>
+        <button type="button" class="btn" id="printBtn" title="Print current sheet">Print</button>
         <button type="button" class="btn" id="themeBtn" aria-label="Toggle dark mode">☾</button>
       </div>
     </div>
+
+    <!-- Clean GitHub-style underline navigation tabs -->
+    <nav class="tab-bar" aria-label="Sections">
+      <div class="tab-bar-inner">
+        <button type="button" class="nav-tab active" id="tabDaily" data-tab="daily" aria-selected="true">90-Day Log</button>
+        <button type="button" class="nav-tab" id="tabPhoto" data-tab="photo" aria-selected="false">Photo to Sketch</button>
+      </div>
+    </nav>
   </header>
 
-  <main class="container">
+  <!-- TAB 1: 90-Day 3-Panel Pencil Board -->
+  <main class="container" id="dailyView">
     <div class="day-summary">
       <h1 id="dayTitle">Day 1</h1>
       <p id="dayProgressText">0 of 3 drawn today · Pure pencil, simple shapes &amp; numbers</p>
@@ -58,7 +67,55 @@
     </section>
   </main>
 
-  <!-- Minimal Animated Pencil Player Modal -->
+  <!-- TAB 2: Zero-Storage Photo to Pencil Sketch Guide -->
+  <main class="container" id="photoView" style="display:none">
+    <div class="day-summary">
+      <h1>Photo to Sketch</h1>
+      <p>Convert any photo into a 4-step monochrome pencil guide · No upload, no storage</p>
+    </div>
+
+    <input type="file" id="photoInput" accept="image/*" hidden />
+
+    <section class="dropzone" id="photoDropzone">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <circle cx="8.5" cy="8.5" r="1.5" />
+        <path d="M21 15l-5-5L5 21" />
+      </svg>
+      <h2>Drop a photo here or choose an image</h2>
+      <p>Processed strictly in your browser memory and cleared on refresh.</p>
+      <button type="button" class="btn primary" id="choosePhotoBtn">Choose photo</button>
+    </section>
+
+    <article class="panel-card" id="photoResultCard" style="display:none">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <span class="panel-tag">Photo</span>
+          <span class="panel-title" id="photoTitle">Your sketch</span>
+          <span class="seed-pill">In memory · <strong>Not saved</strong></span>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn" id="photoWatchBtn">▶ Watch</button>
+          <button type="button" class="btn" id="photoResetBtn">New photo</button>
+        </div>
+      </div>
+
+      <div class="steps-row" id="photoStepsRow"></div>
+
+      <div class="photo-footer">
+        <label class="detail-control">
+          <span>Detail</span>
+          <input type="range" class="scrub" id="photoDetail" min="1" max="100" value="55" aria-label="Sketch detail level" />
+        </label>
+        <div class="panel-actions">
+          <button type="button" class="btn" id="dlSheetBtn">Download 4-step sheet</button>
+          <button type="button" class="btn primary" id="dlSketchBtn">Download sketch</button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Minimal Animated Pencil Player Modal (90-Day SVG Drawings) -->
   <div class="modal-backdrop" id="watchModal" role="dialog" aria-modal="true" aria-labelledby="watchTitle">
     <div class="modal">
       <div class="modal-head">
@@ -93,9 +150,33 @@
     </div>
   </div>
 
+  <!-- Minimal Animated Pencil Player Modal (Photo to Sketch) -->
+  <div class="modal-backdrop" id="photoWatchModal" role="dialog" aria-modal="true" aria-labelledby="photoWatchTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="photoWatchTitle">Photo guide</div>
+          <div class="modal-sub" id="photoWatchSub">Step 1 of 4</div>
+        </div>
+        <button type="button" class="btn" id="closePhotoWatch" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="watch-stage photo-watch-stage" title="Click to play or pause">
+          <canvas id="photoWatchCanvas"></canvas>
+        </div>
+        <div class="watch-bar">
+          <button type="button" class="btn primary" id="photoWatchPlay">❚❚ Pause</button>
+          <input type="range" class="scrub" id="photoWatchScrub" min="0" max="1000" value="0" aria-label="Photo guide animation progress" />
+        </div>
+        <p class="watch-tip" id="photoWatchTip"></p>
+      </div>
+    </div>
+  </div>
+
   <script src="data_trees.js"></script>
   <script src="data_houses.js"></script>
   <script src="data_living.js"></script>
+  <script src="photo_sketch.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

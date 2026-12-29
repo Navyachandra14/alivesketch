@@ -548,10 +548,135 @@ button, select {
   color: var(--muted);
 }
 
+/* ── GitHub-style Underline Tabs ── */
+.tab-bar {
+  border-top: 1px solid var(--border-muted);
+  background: var(--surface);
+}
+
+.tab-bar-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 6px;
+}
+
+.nav-tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.nav-tab:hover {
+  color: var(--ink);
+}
+
+.nav-tab.active {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+
+/* ── Photo to Sketch Tab ── */
+.dropzone {
+  background: var(--surface);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 56px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  color: var(--muted);
+  transition: border-color 0.14s, background 0.14s;
+}
+
+.dropzone.dragover {
+  border-color: var(--ink);
+  background: var(--subtle);
+}
+
+.dropzone h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dropzone p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.photo-step-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.photo-step-canvas canvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.photo-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface-head);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.detail-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  min-width: 180px;
+}
+
+.photo-watch-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+}
+
+.photo-watch-stage canvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
 /* ── Responsive ── */
 @media (max-width: 760px) {
-  .topbar-inner {
-    padding: 10px 12px;
+  .topbar-inner,
+  .tab-bar-inner {
+    padding-left: 12px;
+    padding-right: 12px;
   }
   .container {
     padding: 14px 12px 32px;
@@ -575,7 +700,7 @@ button, select {
     background: #fff !important;
     color: #000 !important;
   }
-  .topbar, .grid-card, .panel-actions, .modal-backdrop {
+  .topbar, .grid-card, .panel-actions, .photo-footer, .modal-backdrop, .dropzone {
     display: none !important;
   }
   .container {
