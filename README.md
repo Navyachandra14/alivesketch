@@ -14,6 +14,7 @@ A simple, GitHub-inspired monochrome **3-panel daily drawing log** for practicin
 - Follow **Steps 1 → 2 → 3 → 4** side-by-side right inside each panel on your paper.
 - Click **`▶ Watch`** (or any step frame) to open a minimal animated pencil playback modal with play/pause and a scrubber.
 - Click **`Mark done`** on each panel — when all 3 are checked, that day fills dark in the 90-day progress grid (saved locally in `localStorage`).
+- Use the **`EN` / `తెలుగు`** button in the header to switch between **Telugu (default)** and **English** across all 270 daily teacher guides and the Photo to Sketch tab.
 - Click **`Print`** for a clean 3-row × 4-step desk printout.
 
 ## Photo to Sketch Tab (Zero Storage)
@@ -24,15 +25,17 @@ A simple, GitHub-inspired monochrome **3-panel daily drawing log** for practicin
   2. Main lines (`HB`)
   3. Crisp details (`4B`)
   4. Shade & tone (soft wash + diagonal hatching)
-- Includes a **Detail** slider, **`▶ Watch`** progressive pencil sweep playback, **Download 4-step sheet (PNG)**, **Download sketch (PNG)**, and **Print**.
+- Includes a **Detail** slider, **3×3 grid** toggle, **`▶ Watch`** progressive pencil sweep playback, **Download 4-step sheet (PNG)**, **Download sketch (PNG)**, and **Print**.
 
 ## Files
 
-- `index.html` — Minimal 90-day board + Photo to Sketch tab
-- `styles.css` — GitHub-inspired light/dark monochrome stylesheet & print sheet
+- `index.html` — Minimal 90-day board + Photo to Sketch tab (defaults to Telugu)
+- `styles.css` — GitHub-inspired light/dark monochrome stylesheet, Telugu script polish & print sheet
 - `data_trees.js` — 90 unique pencil trees
 - `data_houses.js` — 90 unique pencil houses
 - `data_living.js` — 90 unique pencil animals & people
+- `teacher_guides.js` — English ELI5-to-Pro step-by-step teacher guides
+- `teacher_guides_te.js` — Telugu ELI5-to-Pro step-by-step teacher guides & UI dictionary
 - `photo_sketch.js` — Zero-storage client-side Photo-to-Sketch 4-step generator
-- `app.js` — Board renderer, tab switcher, contribution grid, and minimal watch modal
+- `app.js` — Board renderer, language toggle, tab switcher, contribution grid, and minimal watch modal
 - `standalone.html` — Single-file portable bundle

@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AliveSketch — 90-Day Pencil Drawing Log</title>
-  <meta name="description" content="90 days of unique step-by-step monochrome pencil drawings plus a zero-storage photo-to-sketch guide." />
+  <title>AliveSketch — 90 రోజుల పెన్సిల్ డ్రాయింగ్ లాగ్</title>
+  <meta name="description" content="90 days of unique step-by-step monochrome pencil drawings in Telugu & English plus a zero-storage photo-to-sketch guide." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2328'/%3E%3Cpath d='M9 23l11-11 3 3-11 11H9v-3z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -17,7 +20,7 @@
           <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
         </svg>
         <span>AliveSketch</span>
-        <span class="brand-meta">/ 90-day-pencil-log</span>
+        <span class="brand-meta" id="brandMeta">/ 90-రోజుల పెన్సిల్ లాగ్</span>
       </div>
 
       <div class="day-nav" id="dayNav" aria-label="Navigate days">
@@ -27,8 +30,9 @@
       </div>
 
       <div class="topbar-right">
-        <span class="stat-text" id="statText">0/90 days</span>
-        <button type="button" class="btn" id="printBtn" title="Print current sheet">Print</button>
+        <span class="stat-text" id="statText">0/90</span>
+        <button type="button" class="btn" id="langBtn" title="Switch language (తెలుగు / English)">EN</button>
+        <button type="button" class="btn" id="printBtn" title="Print current sheet">ప్రింట్</button>
         <button type="button" class="btn" id="themeBtn" aria-label="Toggle dark mode">☾</button>
       </div>
     </div>
@@ -36,8 +40,8 @@
     <!-- Clean GitHub-style underline navigation tabs -->
     <nav class="tab-bar" aria-label="Sections">
       <div class="tab-bar-inner">
-        <button type="button" class="nav-tab active" id="tabDaily" data-tab="daily" aria-selected="true">90-Day Log</button>
-        <button type="button" class="nav-tab" id="tabPhoto" data-tab="photo" aria-selected="false">Photo to Sketch</button>
+        <button type="button" class="nav-tab active" id="tabDaily" data-tab="daily" aria-selected="true">90 రోజుల లాగ్</button>
+        <button type="button" class="nav-tab" id="tabPhoto" data-tab="photo" aria-selected="false">ఫోటో → స్కెచ్</button>
       </div>
     </nav>
   </header>
@@ -45,15 +49,15 @@
   <!-- TAB 1: 90-Day 3-Panel Pencil Board -->
   <main class="container" id="dailyView">
     <div class="day-summary">
-      <h1 id="dayTitle">Day 1</h1>
-      <p id="dayProgressText">0 of 3 drawn today · Pure pencil, simple shapes &amp; numbers</p>
+      <h1 id="dayTitle">రోజు 1</h1>
+      <p id="dayProgressText">0 / 3 గీశారు · పెన్సిల్, సులువైన ఆకారాలు &amp; అంకెలు</p>
     </div>
 
     <section class="board" id="board" aria-label="Daily 3-panel drawing board"></section>
 
     <section class="grid-card" aria-label="90-day progress map">
       <div class="grid-head">
-        <h2>90-day drawing log</h2>
+        <h2 id="gridHeading">90 రోజుల డ్రాయింగ్ లాగ్</h2>
         <div class="legend" aria-hidden="true">
           <span>0</span>
           <span class="legend-sq" style="background:var(--subtle)"></span>
@@ -70,8 +74,8 @@
   <!-- TAB 2: Zero-Storage Photo to Pencil Sketch Guide -->
   <main class="container" id="photoView" style="display:none">
     <div class="day-summary">
-      <h1>Photo to Sketch</h1>
-      <p>Convert any photo into a 4-step monochrome pencil guide · No upload, no storage</p>
+      <h1 id="photoHeading">ఫోటో నుండి స్కెచ్</h1>
+      <p id="photoSub">ఏదైనా ఫోటోను 4 దశల పెన్సిల్ గైడ్‌గా మార్చండి · అప్‌లోడ్ లేదు, సేవ్ చేయదు</p>
     </div>
 
     <input type="file" id="photoInput" accept="image/*" hidden />
@@ -82,45 +86,45 @@
         <circle cx="8.5" cy="8.5" r="1.5" />
         <path d="M21 15l-5-5L5 21" />
       </svg>
-      <h2>Drop a photo here or choose an image</h2>
-      <p>Processed strictly in your browser memory and cleared on refresh.</p>
-      <button type="button" class="btn primary" id="choosePhotoBtn">Choose photo</button>
+      <h2 id="dropTitle">ఫోటోను ఇక్కడ వదలండి లేదా ఎంచుకోండి</h2>
+      <p id="dropDesc">ఇది కేవలం మీ బ్రౌజర్ మెమరీలోనే పని చేస్తుంది. రీఫ్రెష్ చేస్తే తొలగిపోతుంది.</p>
+      <button type="button" class="btn primary" id="choosePhotoBtn">ఫోటో ఎంచుకోండి</button>
     </section>
 
     <article class="panel-card" id="photoResultCard" style="display:none">
       <div class="panel-head">
         <div class="panel-title-wrap">
-          <span class="panel-tag">Photo</span>
-          <span class="panel-title" id="photoTitle">Your sketch</span>
-          <span class="seed-pill">In memory · <strong>Not saved</strong></span>
+          <span class="panel-tag" id="photoTag">ఫోటో</span>
+          <span class="panel-title" id="photoTitle">మీ స్కెచ్</span>
+          <span class="seed-pill" id="photoMemoryPill">మెమరీలోనే · <strong>సేవ్ చేయదు</strong></span>
         </div>
         <div class="panel-actions">
-          <button type="button" class="btn" id="photoWatchBtn">▶ Watch</button>
-          <button type="button" class="btn" id="photoResetBtn">New photo</button>
+          <button type="button" class="btn" id="photoWatchBtn">▶ చూడండి</button>
+          <button type="button" class="btn" id="photoResetBtn">కొత్త ఫోటో</button>
         </div>
       </div>
 
       <div class="steps-row" id="photoStepsRow"></div>
 
       <details class="guide-drawer" open>
-        <summary>How to draw this photo (easy step-by-step teacher guide)</summary>
+        <summary id="photoDrawerSummary">ఈ ఫోటో ఎలా గీయాలి (సులువైన దశలవారీ గైడ్)</summary>
         <div id="photoCoach" class="guide-content"></div>
       </details>
 
       <div class="photo-footer">
         <div class="photo-controls">
           <label class="detail-control">
-            <span>Detail</span>
+            <span id="detailLabel">వివరాలు</span>
             <input type="range" class="scrub" id="photoDetail" min="1" max="100" value="55" aria-label="Sketch detail level" />
           </label>
           <label class="grid-check" title="Show a 3×3 grid to copy proportions easily onto paper">
             <input type="checkbox" id="photoGridToggle" />
-            <span>3×3 grid</span>
+            <span id="gridCheckLabel">3×3 గ్రిడ్</span>
           </label>
         </div>
         <div class="panel-actions">
-          <button type="button" class="btn" id="dlSheetBtn">Download 4-step sheet</button>
-          <button type="button" class="btn primary" id="dlSketchBtn">Download sketch</button>
+          <button type="button" class="btn" id="dlSheetBtn">4-దశల షీట్ డౌన్‌లోడ్</button>
+          <button type="button" class="btn primary" id="dlSketchBtn">స్కెచ్ డౌన్‌లోడ్</button>
         </div>
       </div>
     </article>
@@ -131,10 +135,10 @@
     <div class="modal">
       <div class="modal-head">
         <div>
-          <div class="modal-title" id="watchTitle">Drawing</div>
-          <div class="modal-sub" id="watchSub">Step 1 of 4</div>
+          <div class="modal-title" id="watchTitle">డ్రాయింగ్</div>
+          <div class="modal-sub" id="watchSub">దశ 1 / 4</div>
         </div>
-        <button type="button" class="btn" id="closeWatch" aria-label="Close">Close</button>
+        <button type="button" class="btn" id="closeWatch" aria-label="Close">మూసివేయి</button>
       </div>
       <div class="modal-body">
         <div class="watch-stage" id="watchStage" title="Click to play or pause">
@@ -153,7 +157,7 @@
           </svg>
         </div>
         <div class="watch-bar">
-          <button type="button" class="btn primary" id="watchPlayBtn">❚❚ Pause</button>
+          <button type="button" class="btn primary" id="watchPlayBtn">❚❚ ఆపండి</button>
           <input type="range" class="scrub" id="watchScrub" min="0" max="1000" value="0" aria-label="Animation progress" />
         </div>
         <p class="watch-tip" id="watchTip"></p>
@@ -166,17 +170,17 @@
     <div class="modal">
       <div class="modal-head">
         <div>
-          <div class="modal-title" id="photoWatchTitle">Photo guide</div>
-          <div class="modal-sub" id="photoWatchSub">Step 1 of 4</div>
+          <div class="modal-title" id="photoWatchTitle">ఫోటో గైడ్</div>
+          <div class="modal-sub" id="photoWatchSub">దశ 1 / 4</div>
         </div>
-        <button type="button" class="btn" id="closePhotoWatch" aria-label="Close">Close</button>
+        <button type="button" class="btn" id="closePhotoWatch" aria-label="Close">మూసివేయి</button>
       </div>
       <div class="modal-body">
         <div class="watch-stage photo-watch-stage" title="Click to play or pause">
           <canvas id="photoWatchCanvas"></canvas>
         </div>
         <div class="watch-bar">
-          <button type="button" class="btn primary" id="photoWatchPlay">❚❚ Pause</button>
+          <button type="button" class="btn primary" id="photoWatchPlay">❚❚ ఆపండి</button>
           <input type="range" class="scrub" id="photoWatchScrub" min="0" max="1000" value="0" aria-label="Photo guide animation progress" />
         </div>
         <p class="watch-tip" id="photoWatchTip"></p>
@@ -188,6 +192,7 @@
   <script src="data_houses.js"></script>
   <script src="data_living.js"></script>
   <script src="teacher_guides.js"></script>
+  <script src="teacher_guides_te.js"></script>
   <script src="photo_sketch.js"></script>
   <script src="app.js"></script>
 </body>

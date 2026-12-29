@@ -313,16 +313,8 @@
     img.src = objUrl;
   }
 
-  function analyzePhotoCoach(gray, w, h) {
-    // 1. Paper orientation cue
+  function computePhotoMetrics(gray, w, h) {
     const ratio = w / h;
-    const orientation = ratio > 1.15
-      ? "Turn your paper SIDEWAYS (landscape)."
-      : ratio < 0.87
-      ? "Hold your paper UPRIGHT (portrait)."
-      : "A square space in the middle works best.";
-
-    // 2. Simple light direction (compare left vs right vs top average brightness)
     let leftSum = 0, leftN = 0, rightSum = 0, rightN = 0, topSum = 0, topN = 0, botSum = 0, botN = 0, allSum = 0;
     const halfX = Math.floor(w / 2);
     const halfY = Math.floor(h / 2);
@@ -335,21 +327,41 @@
         if (y < halfY) { topSum += v; topN++; } else { botSum += v; botN++; }
       }
     }
-    const lAvg = leftSum / Math.max(1, leftN);
-    const rAvg = rightSum / Math.max(1, rightN);
-    const tAvg = topSum / Math.max(1, topN);
-    const bAvg = botSum / Math.max(1, botN);
-    const avg = allSum / Math.max(1, w * h);
+    return {
+      ratio,
+      lAvg: leftSum / Math.max(1, leftN),
+      rAvg: rightSum / Math.max(1, rightN),
+      tAvg: topSum / Math.max(1, topN),
+      bAvg: botSum / Math.max(1, botN),
+      avg: allSum / Math.max(1, w * h)
+    };
+  }
+
+  function analyzePhotoCoach(gray, w, h) {
+    const m = computePhotoMetrics(gray, w, h);
+    state.rawMetrics = m;
+    return formatPhotoCoach(m);
+  }
+
+  function formatPhotoCoach(m) {
+    if (!m) return null;
+    if (window.ALIVE_LANG === "te" && window.ALIVE_I18N_TE) {
+      return window.ALIVE_I18N_TE.analyzePhoto(m.ratio, m.lAvg, m.rAvg, m.tAvg, m.bAvg, m.avg);
+    }
+    const orientation = m.ratio > 1.15
+      ? "Turn your paper SIDEWAYS (landscape)."
+      : m.ratio < 0.87
+      ? "Hold your paper UPRIGHT (portrait)."
+      : "A square space in the middle works best.";
 
     let light = "Light is fairly EVEN — focus on soft outlines and shade only under overlapping parts.";
-    if (lAvg - rAvg > 14) light = "Brighter on the LEFT — leave left edges airy and light, and shade softly on the RIGHT side!";
-    else if (rAvg - lAvg > 14) light = "Brighter on the RIGHT — keep right edges light, and tuck gentle shadows on the LEFT side!";
-    else if (tAvg - bAvg > 18) light = "Light shines from ABOVE (like the sun or ceiling!) — keep top edges bright and shade underneath!";
+    if (m.lAvg - m.rAvg > 14) light = "Brighter on the LEFT — leave left edges airy and light, and shade softly on the RIGHT side!";
+    else if (m.rAvg - m.lAvg > 14) light = "Brighter on the RIGHT — keep right edges light, and tuck gentle shadows on the LEFT side!";
+    else if (m.tAvg - m.bAvg > 18) light = "Light shines from ABOVE (like the sun or ceiling!) — keep top edges bright and shade underneath!";
 
-    // 3. Value mood cue
-    const mood = avg > 175
+    const mood = m.avg > 175
       ? "Bright, airy photo — press very softly and leave lots of clean white paper untouched."
-      : avg < 105
+      : m.avg < 105
       ? "Moody, darker photo — build rich diagonal shading slowly in layers (don't press super hard all at once!)."
       : "Balanced light & dark — aim for 3 tones: bright white paper, soft gray shading, and bold 4B outlines.";
 
@@ -370,7 +382,7 @@
     ctx.restore();
   }
 
-  const STEP_META = [
+  const STEP_META_EN = [
     {
       label: "Soft 2H guide",
       pressure: "Feather-light (2H)",
@@ -393,6 +405,11 @@
     }
   ];
 
+  function getStepMeta() {
+    if (window.ALIVE_LANG === "te" && window.ALIVE_I18N_TE) return window.ALIVE_I18N_TE.photoSteps;
+    return STEP_META_EN;
+  }
+
   function renderPhotoPanel() {
     if (!state.hasImage) {
       el.dropzone.style.display = "flex";
@@ -403,15 +420,20 @@
     el.resultCard.style.display = "block";
     el.photoTitle.textContent = state.fileName.replace(/-/g, " ");
 
+    const stepsMeta = getStepMeta();
+    const isTe = window.ALIVE_LANG === "te" && window.ALIVE_I18N_TE;
+    state.coachNotes = formatPhotoCoach(state.rawMetrics);
+
     // Build tailored teacher coach summary banner
     if (el.photoCoach && state.coachNotes) {
+      const tipHead = isTe ? window.ALIVE_I18N_TE.teacherTipLabel : "Teacher's tip for this photo:";
       el.photoCoach.innerHTML = `
         <div class="guide-banner">
-          <strong>Teacher's tip for this photo:</strong>
+          <strong>${tipHead}</strong>
           ${state.coachNotes.orientation} ${state.coachNotes.light} ${state.coachNotes.mood}
         </div>
         <ol class="guide-steps-list">
-          ${STEP_META.map((st, idx) => `
+          ${stepsMeta.map((st, idx) => `
             <li>
               <span class="guide-num">${idx + 1}</span>
               <span class="guide-body">
@@ -430,7 +452,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "step-box";
-      btn.title = `Watch from Step ${idx + 1}`;
+      btn.title = isTe ? `దశ ${idx + 1} నుండి చూడండి` : `Watch from Step ${idx + 1}`;
 
       const frame = document.createElement("div");
       frame.className = "step-canvas photo-step-canvas";
@@ -444,7 +466,7 @@
 
       const cap = document.createElement("div");
       cap.className = "step-caption";
-      cap.innerHTML = `<span class="step-num">${idx + 1}.</span><span class="step-name">${STEP_META[idx].label}</span>`;
+      cap.innerHTML = `<span class="step-num">${idx + 1}.</span><span class="step-name">${stepsMeta[idx].label}</span>`;
 
       btn.appendChild(frame);
       btn.appendChild(cap);
@@ -474,12 +496,19 @@
 
   function downloadSheet() {
     if (!state.hasImage || state.stages.length !== 4) return;
+    const isTe = window.ALIVE_LANG === "te" && window.ALIVE_I18N_TE;
+    const stepsMeta = getStepMeta();
+    const notes = formatPhotoCoach(state.rawMetrics);
+    const fontFamily = isTe
+      ? "'Noto Sans Telugu', 'Nirmala UI', -apple-system, sans-serif"
+      : "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+
     const sw = state.width;
     const sh = state.height;
     const pad = 28;
     const gap = 18;
     const headerH = 68;
-    const labelH = 112;
+    const labelH = 122;
     const footerH = 44;
     const thumbW = 420;
     const thumbH = Math.round((sh / sw) * thumbW);
@@ -495,18 +524,16 @@
     ctx.fillStyle = "#f6f8fa";
     ctx.fillRect(0, 0, W, H);
 
-    // Header text
     ctx.fillStyle = "#1f2328";
-    ctx.font = "600 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+    ctx.font = `600 22px ${fontFamily}`;
     ctx.fillText(`AliveSketch · ${state.fileName.replace(/-/g, " ")}`, pad, 42);
 
     ctx.fillStyle = "#59636e";
-    ctx.font = "500 14px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.font = `500 14px ${fontFamily}`;
     ctx.textAlign = "right";
-    ctx.fillText("4-step pencil teacher guide · no color", W - pad, 41);
+    ctx.fillText(isTe ? "4-దశల పెన్సిల్ టీచర్ గైడ్ · రంగులు లేవు" : "4-step pencil teacher guide · no color", W - pad, 41);
     ctx.textAlign = "left";
 
-    // Draw each of the 4 steps cleanly framed on warm paper + ELI5 instructions
     state.stages.forEach((cv, i) => {
       const x = pad + i * (thumbW + gap);
       const y = headerH;
@@ -520,21 +547,20 @@
       ctx.strokeRect(x, y, thumbW, thumbH);
 
       ctx.fillStyle = "#1f2328";
-      ctx.font = "600 14.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-      const cleanPressure = STEP_META[i].pressure.replace(/\s*\([^)]*\)/g, "");
-      ctx.fillText(`${i + 1}. ${STEP_META[i].label} — ${cleanPressure}`, x + 2, y + thumbH + 24);
+      ctx.font = `600 14.5px ${fontFamily}`;
+      const cleanPressure = stepsMeta[i].pressure.replace(/\s*\([^)]*\)/g, "");
+      ctx.fillText(`${i + 1}. ${stepsMeta[i].label} — ${cleanPressure}`, x + 2, y + thumbH + 24);
 
       ctx.fillStyle = "#59636e";
-      ctx.font = "400 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-      wrapText(ctx, STEP_META[i].tip, x + 2, y + thumbH + 44, thumbW - 4, 17);
+      ctx.font = `400 12.5px ${fontFamily}`;
+      wrapText(ctx, stepsMeta[i].tip, x + 2, y + thumbH + 45, thumbW - 4, 18);
     });
 
-    // Subtle footer with tailored photo coach note
     ctx.fillStyle = "#1f2328";
-    ctx.font = "500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-    const coachSummary = state.coachNotes
-      ? `Coach tip: ${state.coachNotes.orientation} ${state.coachNotes.light}`
-      : "Draw lightly first (2H), then outline (HB/4B), and finish with gentle diagonal shading.";
+    ctx.font = `500 13px ${fontFamily}`;
+    const coachSummary = notes
+      ? `${isTe ? "టీచర్ సూచన:" : "Coach tip:"} ${notes.orientation} ${notes.light}`
+      : (isTe ? "ముందు తేలికగా (2H), ఆపై గీతలు (HB/4B), చివర మెల్లగా షేడ్ చేయండి." : "Draw lightly first (2H), then outline (HB/4B), and finish with gentle diagonal shading.");
     ctx.fillText(coachSummary, pad, H - 18);
 
     triggerDownload(out, `alivesketch-${state.fileName}-4step-guide.png`);
@@ -644,9 +670,14 @@
       drawPencilSprite(ctx, px, py);
     }
 
+    const stepsMeta = getStepMeta();
+    const isTe = window.ALIVE_LANG === "te" && window.ALIVE_I18N_TE;
+    const t = isTe ? window.ALIVE_I18N_TE : null;
     el.watchScrub.value = String(Math.round(p * 1000));
-    el.watchSub.textContent = `Step ${stepIdx + 1} of 4 · ${STEP_META[stepIdx].label} · ${STEP_META[stepIdx].pressure}`;
-    el.watchTip.textContent = STEP_META[stepIdx].tip;
+    el.watchSub.textContent = t
+      ? t.stepOf(stepIdx + 1, 4, stepsMeta[stepIdx].label, stepsMeta[stepIdx].pressure)
+      : `Step ${stepIdx + 1} of 4 · ${stepsMeta[stepIdx].label} · ${stepsMeta[stepIdx].pressure}`;
+    el.watchTip.textContent = stepsMeta[stepIdx].tip;
   }
 
   function stopAnim() {
@@ -659,13 +690,17 @@
 
   function setAnimPlaying(playing) {
     state.anim.playing = playing;
+    const isTe = window.ALIVE_LANG === "te" && window.ALIVE_I18N_TE;
+    const t = isTe ? window.ALIVE_I18N_TE : null;
     if (playing) {
-      el.watchPlayBtn.textContent = "❚❚ Pause";
+      el.watchPlayBtn.textContent = t ? t.pause : "❚❚ Pause";
       state.anim.lastTs = performance.now();
       state.anim.raf = requestAnimationFrame(animTick);
     } else {
       stopAnim();
-      el.watchPlayBtn.textContent = state.anim.progress >= 0.995 ? "↻ Replay" : "▶ Play";
+      el.watchPlayBtn.textContent = state.anim.progress >= 0.995
+        ? (t ? t.replay : "↻ Replay")
+        : (t ? t.play : "▶ Play");
       renderPhotoWatchFrame(state.anim.progress);
     }
   }
@@ -686,7 +721,9 @@
 
   function openPhotoWatch(startStepIdx) {
     if (!state.hasImage) return;
-    el.watchTitle.textContent = `${state.fileName.replace(/-/g, " ")} — pencil guide`;
+    const isTe = window.ALIVE_LANG === "te" && window.ALIVE_I18N_TE;
+    const cleanName = state.fileName.replace(/-/g, " ");
+    el.watchTitle.textContent = isTe ? `${cleanName} — పెన్సిల్ గైడ్` : `${cleanName} — pencil guide`;
     el.watchCanvas.width = state.width;
     el.watchCanvas.height = state.height;
     el.watchModal.classList.add("open");
@@ -801,5 +838,22 @@
         togglePlay();
       }
     });
+    window.refreshPhotoLang = function () {
+      if (state.hasImage) {
+        renderPhotoPanel();
+        if (el.watchModal.classList.contains("open")) {
+          const isTe = window.ALIVE_LANG === "te" && window.ALIVE_I18N_TE;
+          const t = isTe ? window.ALIVE_I18N_TE : null;
+          const cleanName = state.fileName.replace(/-/g, " ");
+          el.watchTitle.textContent = isTe ? `${cleanName} — పెన్సిల్ గైడ్` : `${cleanName} — pencil guide`;
+          el.watchPlayBtn.textContent = state.anim.playing
+            ? (t ? t.pause : "❚❚ Pause")
+            : state.anim.progress >= 0.995
+              ? (t ? t.replay : "↻ Replay")
+              : (t ? t.play : "▶ Play");
+          renderPhotoWatchFrame(state.anim.progress);
+        }
+      }
+    };
   };
 })();
